@@ -1,0 +1,27 @@
+{
+  "id": "zen-pwa-actions",
+  "name": "Zen PWA Actions",
+  "description": "Optional JavaScript actions for Firefox Taskbar Tab windows in Zen Browser.",
+  "homepage": "https://github.com/SakibShahariar/zen-pwa",
+  "readme": "https://raw.githubusercontent.com/SakibShahariar/zen-pwa/main/README.md",
+  "author": "SakibShahariar",
+  "version": "0.3.0",
+  "scripts": {
+    "zen-pwa.uc.js": {
+      "name": "Open in New Zen Window",
+      "description": "Adds an action to open the current Taskbar Tab page in a regular Zen window.",
+      "include": [
+        "chrome://browser/content/browser.xhtml"
+      ]
+    }
+  },
+  "tags": [
+    "zen",
+    "pwa",
+    "web-apps",
+    "taskbar-tabs"
+  ],
+  "fork": [
+    "zen"
+  ]
+}
