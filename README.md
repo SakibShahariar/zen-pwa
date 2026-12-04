@@ -1,6 +1,6 @@
 # Zen PWA
 
-A Sine mod that cleans up Firefox Taskbar Tab (web app) windows in Zen Browser and adds an optional context-menu action to open the current page in a regular Zen window.
+A single Sine mod that cleans up Firefox Taskbar Tab (web app) windows in Zen Browser and adds a context-menu action to open the current page in a regular Zen window.
 
 It removes the empty Zen tab/sidebar chrome from standalone web-app windows while preserving Zen's native Compact Mode behavior. The native navigation bar remains responsible for its hover reveal; Zen PWA adds a subtle translucent, blurred toolbar surface when that bar is visible.
 
@@ -24,9 +24,9 @@ It removes the empty Zen tab/sidebar chrome from standalone web-app windows whil
 - Creates a regular Zen window first when the Taskbar Tab is the only browser window.
 - The action remains visible but is disabled for pages that are not HTTP or HTTPS.
 - Ordinary Zen windows do not receive the custom menu item.
-- The script waits for the page context menu to exist if Zen creates it after browser startup.
+- The script waits for the page context-menu popup to exist if Zen creates it after browser startup.
 
-The JavaScript action is included in the same Sine mod as the stylesheet. You can disable the script through Sine's script controls while retaining the CSS styling, if you want to isolate a behavior or visual regression.
+The JavaScript action is part of the same mod and runs whenever **Zen PWA** is enabled. Disabling the mod disables both the stylesheet and the action.
 
 ## Requirements
 
@@ -46,7 +46,7 @@ Zen may disable the Taskbar Tabs preference by default. If the feature is unavai
 5. Fully restart Zen if Sine requests it.
 6. Enable Firefox Taskbar Tabs as described under [Requirements](#requirements), if they are not already enabled.
 
-There is now only one repository and one Sine mod to install. The styling and JavaScript action are both registered by the root manifest.
+There is one repository and one Sine mod to install. The stylesheet and JavaScript action are both registered by the root manifest.
 
 ## How to test
 
@@ -69,11 +69,12 @@ Please test with at least one Taskbar Tab window and an ordinary Zen window open
 - [ ] With no regular Zen window open, choosing the action creates one and opens the page there.
 - [ ] The action is disabled on non-HTTP(S) pages.
 - [ ] Ordinary Zen windows do not receive the custom menu item.
-- [ ] Disable the JavaScript script while keeping the stylesheet enabled; confirm the context-menu behavior returns to baseline.
+- [ ] Multiple Taskbar Tab windows each get one menu item, without duplicates.
+- [ ] Closing a Taskbar Tab window does not leave the action in an ordinary Zen window.
 - [ ] Check both left- and right-sided Zen layouts if available.
 - [ ] Check light and dark browser themes.
 
-If something is wrong, report your Zen version, Sine version, operating system, window layout, whether Compact Mode is enabled, whether the JavaScript script is enabled, and a screenshot.
+If something is wrong, report your Zen version, Sine version, operating system, window layout, whether Compact Mode is enabled, and a screenshot.
 
 ## Known limitations
 
@@ -83,6 +84,7 @@ If something is wrong, report your Zen version, Sine version, operating system, 
 - Other CSS or JavaScript mods can conflict with these selectors or context-menu hooks.
 - The translucent toolbar treatment depends on browser support for `backdrop-filter` and `color-mix()`; a normal toolbar background remains as the fallback.
 - The JavaScript action requires Sine to be permitted to load unofficial JavaScript mods.
+- The context-menu action opens the current page URL, not a separately clicked link's destination.
 
 ## Technical notes
 
