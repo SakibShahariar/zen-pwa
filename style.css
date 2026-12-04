@@ -1,0 +1,12 @@
+/*
+ * Zen PWA
+ * Clean up Firefox Taskbar Tab windows in Zen Browser.
+ *
+ * Keep this scoped to Taskbar Tab windows. Ordinary Zen windows must remain
+ * completely unaffected.
+ */
+
+:root[taskbartab] #navigator-toolbox,
+:root[taskbartab] #zen-sidebar-splitter {
+  display: none !important;
+}
