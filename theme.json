@@ -1,0 +1,22 @@
+{
+  "id": "zen-pwa",
+  "name": "Zen PWA",
+  "description": "Cleans up Zen Browser's standalone web app windows while preserving native Compact Mode and window-control behavior.",
+  "homepage": "https://github.com/SakibShahariar/zen-pwa",
+  "readme": "https://raw.githubusercontent.com/SakibShahariar/zen-pwa/main/README.md",
+  "author": "SakibShahariar",
+  "version": "0.1.0",
+  "style": {
+    "chrome": "style.css"
+  },
+  "tags": [
+    "zen",
+    "pwa",
+    "web-apps",
+    "taskbar-tabs",
+    "compact-mode"
+  ],
+  "fork": [
+    "zen"
+  ]
+}
