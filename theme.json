@@ -1,13 +1,22 @@
 {
   "id": "zen-pwa",
   "name": "Zen PWA",
-  "description": "Cleans up Zen Browser's standalone web app windows with a refined translucent toolbar while preserving native Compact Mode and window-control behavior.",
+  "description": "Cleans up Zen Browser's standalone web app windows and adds a context-menu action to open the current page in a regular Zen window.",
   "homepage": "https://github.com/SakibShahariar/zen-pwa",
   "readme": "https://raw.githubusercontent.com/SakibShahariar/zen-pwa/main/README.md",
   "author": "SakibShahariar",
-  "version": "0.1.1",
+  "version": "0.2.0",
   "style": {
     "chrome": "style.css"
+  },
+  "scripts": {
+    "zen-pwa.uc.js": {
+      "name": "Zen PWA",
+      "description": "Adds an Open in New Zen Window action to Taskbar Tab context menus.",
+      "include": [
+        "chrome://browser/content/browser.xhtml"
+      ]
+    }
   },
   "tags": [
     "zen",
