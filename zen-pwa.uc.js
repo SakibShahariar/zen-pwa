@@ -18,6 +18,7 @@
   let contextMenu = null;
   let menuItem = null;
   let startupObserver = null;
+  let newWindowObserver = null;
 
   function currentWebURL() {
     const uri = gBrowser?.selectedBrowser?.currentURI;
@@ -32,7 +33,7 @@
       if (
         candidate !== window &&
         !candidate.closed &&
-        !candidate.document.documentElement.hasAttribute("taskbartab") &&
+        !candidate.document?.documentElement?.hasAttribute("taskbartab") &&
         candidate.gBrowser
       ) {
         return candidate;
@@ -53,16 +54,27 @@
     }
 
     // If the PWA is the only open window, create a normal Zen window first.
+    if (typeof OpenBrowserWindow !== "function") return;
     const newWindow = OpenBrowserWindow();
-    startupObserver = subject => {
-      if (subject !== newWindow) return;
-      Services.obs.removeObserver(startupObserver, STARTUP_TOPIC);
-      startupObserver = null;
+    if (!newWindow) return;
+
+    const openPage = () => {
       if (newWindow.closed) return;
       newWindow.openTrustedLinkIn(url, "tab");
       newWindow.focus();
     };
-    Services.obs.addObserver(startupObserver, STARTUP_TOPIC);
+
+    if (newWindow.gBrowserInit?.delayedStartupFinished) {
+      openPage();
+    } else {
+      newWindowObserver = subject => {
+        if (subject !== newWindow) return;
+        Services.obs.removeObserver(newWindowObserver, STARTUP_TOPIC);
+        newWindowObserver = null;
+        openPage();
+      };
+      Services.obs.addObserver(newWindowObserver, STARTUP_TOPIC);
+    }
   }
 
   function updateMenuItem() {
@@ -96,6 +108,10 @@
     if (startupObserver) {
       Services.obs.removeObserver(startupObserver, STARTUP_TOPIC);
       startupObserver = null;
+    }
+    if (newWindowObserver) {
+      Services.obs.removeObserver(newWindowObserver, STARTUP_TOPIC);
+      newWindowObserver = null;
     }
     contextMenu?.removeEventListener("popupshowing", updateMenuItem);
     menuItem?.removeEventListener("command", openInRegularWindow);
