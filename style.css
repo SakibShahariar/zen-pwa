@@ -6,7 +6,25 @@
  * completely unaffected.
  */
 
+:root[taskbartab] {
+  /* Avoid adding a CSS-level minimum that prevents narrow app windows. */
+  min-width: 1rem !important;
+  min-height: 1rem !important;
+}
+
 :root[taskbartab] #navigator-toolbox,
 :root[taskbartab] #zen-sidebar-splitter {
   display: none !important;
+}
+
+/*
+ * Narrow-window fallback:
+ * Hide the navigation toolbar's controls when the app window gets very narrow.
+ * Keep the surrounding nav bar and native title-bar/window controls intact.
+ */
+@media (max-width: 600px) {
+  :root[taskbartab] #nav-bar-customization-target,
+  :root[taskbartab] #nav-bar-overflow-button {
+    display: none !important;
+  }
 }
