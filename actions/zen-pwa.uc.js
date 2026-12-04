@@ -17,6 +17,7 @@
   let startupObserver = null;
   let newWindowObservers = new Set();
   let rootObserver = null;
+  let popupObserver = null;
   let destroyed = false;
 
   const isTaskbarTab = () => root.hasAttribute("taskbartab");
@@ -85,16 +86,39 @@
   function updateMenuItem() {
     if (!menuItem) return;
     const available = isTaskbarTab() && Boolean(currentWebURL());
-    menuItem.hidden = !available;
+    menuItem.hidden = false;
     menuItem.disabled = !available;
+  }
+
+  function stopPopupObserver() {
+    popupObserver?.disconnect();
+    popupObserver = null;
   }
 
   function installContextMenuItem() {
     if (destroyed || !isTaskbarTab() || menuItem) return;
 
     const popup = document.getElementById("contentAreaContextMenu");
-    if (!popup) return;
+    if (!popup) {
+      // Some browser builds create popup elements after delayed startup.
+      // Keep watching until the page context menu is actually in the document.
+      if (!popupObserver) {
+        popupObserver = new MutationObserver(() => {
+          if (!isTaskbarTab()) {
+            stopPopupObserver();
+            return;
+          }
+          if (document.getElementById("contentAreaContextMenu")) {
+            stopPopupObserver();
+            installContextMenuItem();
+          }
+        });
+        popupObserver.observe(root, { childList: true, subtree: true });
+      }
+      return;
+    }
 
+    stopPopupObserver();
     contextMenu = popup;
     menuItem = document.createXULElement("menuitem");
     menuItem.id = MENU_ID;
@@ -113,6 +137,7 @@
   }
 
   function removeContextMenuItem() {
+    stopPopupObserver();
     contextMenu?.removeEventListener("popupshowing", updateMenuItem);
     menuItem?.removeEventListener("command", openInRegularWindow);
     menuItem?.remove();
