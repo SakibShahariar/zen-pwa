@@ -1,13 +1,13 @@
 /*
  * Zen PWA
- * Clean up Firefox Taskbar Tab windows in Zen Browser.
+ * Hide the empty tab/sidebar chrome in Taskbar Tab windows while leaving
+ * Zen's native Compact Mode toolbar and hover animation untouched.
  *
- * Keep this scoped to Taskbar Tab windows. Ordinary Zen windows must remain
- * completely unaffected.
+ * Do not hide or restyle #nav-bar or #zen-appcontent-navbar-wrapper:
+ * Zen owns their visibility, positioning, and reveal animation.
  */
 
 :root[taskbartab] {
-  /* Avoid adding a CSS-level minimum that prevents narrow app windows. */
   min-width: 1rem !important;
   min-height: 1rem !important;
 }
@@ -15,37 +15,6 @@
 :root[taskbartab] #navigator-toolbox,
 :root[taskbartab] #zen-sidebar-splitter {
   display: none !important;
-}
-
-/*
- * Polished native toolbar:
- * Keep Zen's own Compact Mode visibility, positioning, and animation logic.
- * Only refine the surface shown when the native toolbar is revealed.
- */
-:root[taskbartab] #nav-bar {
-  background-color: var(--toolbar-bgcolor) !important;
-}
-
-@supports (backdrop-filter: blur(1px)) {
-  :root[taskbartab] #nav-bar {
-    background-color: color-mix(
-      in srgb,
-      var(--toolbar-bgcolor) 88%,
-      transparent
-    ) !important;
-    backdrop-filter: blur(16px) saturate(1.15);
-    border-bottom: 1px solid color-mix(in srgb, currentColor 10%, transparent);
-  }
-}
-
-/*
- * Narrow-window fallback:
- * Hide the navigation toolbar's controls when the app window gets very narrow.
- * Keep the surrounding nav bar and native title-bar/window controls intact.
- */
-@media (max-width: 600px) {
-  :root[taskbartab] #nav-bar-customization-target,
-  :root[taskbartab] #nav-bar-overflow-button {
-    display: none !important;
-  }
+  visibility: collapse !important;
+  pointer-events: none !important;
 }
