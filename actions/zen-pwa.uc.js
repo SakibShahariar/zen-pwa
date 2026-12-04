@@ -12,13 +12,14 @@
   const STARTUP_TOPIC = "browser-delayed-startup-finished";
   const root = document.documentElement;
 
-  // Sine loads scripts in ordinary browser windows too. Never touch those.
-  if (!root.hasAttribute("taskbartab")) return;
-
   let contextMenu = null;
   let menuItem = null;
   let startupObserver = null;
-  const newWindowObservers = new Set();
+  let newWindowObservers = new Set();
+  let rootObserver = null;
+  let destroyed = false;
+
+  const isTaskbarTab = () => root.hasAttribute("taskbartab");
 
   function currentWebURL() {
     const uri = gBrowser?.selectedBrowser?.currentURI;
@@ -43,6 +44,8 @@
   }
 
   function openInRegularWindow() {
+    if (!isTaskbarTab()) return;
+
     const url = currentWebURL();
     if (!url) return;
 
@@ -68,8 +71,6 @@
       return;
     }
 
-    // Track each pending window independently so rapid repeated invocations
-    // cannot overwrite another window's startup observer.
     const observer = subject => {
       if (subject !== newWindow) return;
       Services.obs.removeObserver(observer, STARTUP_TOPIC);
@@ -83,15 +84,18 @@
 
   function updateMenuItem() {
     if (!menuItem) return;
-    const available = Boolean(currentWebURL());
+    const available = isTaskbarTab() && Boolean(currentWebURL());
     menuItem.hidden = !available;
     menuItem.disabled = !available;
   }
 
   function installContextMenuItem() {
-    contextMenu = document.getElementById("contentAreaContextMenu");
-    if (!contextMenu || document.getElementById(MENU_ID)) return;
+    if (destroyed || !isTaskbarTab() || menuItem) return;
 
+    const popup = document.getElementById("contentAreaContextMenu");
+    if (!popup) return;
+
+    contextMenu = popup;
     menuItem = document.createXULElement("menuitem");
     menuItem.id = MENU_ID;
     menuItem.setAttribute("label", MENU_LABEL);
@@ -108,15 +112,7 @@
     updateMenuItem();
   }
 
-  function destroy() {
-    if (startupObserver) {
-      Services.obs.removeObserver(startupObserver, STARTUP_TOPIC);
-      startupObserver = null;
-    }
-    for (const observer of newWindowObservers) {
-      Services.obs.removeObserver(observer, STARTUP_TOPIC);
-    }
-    newWindowObservers.clear();
+  function removeContextMenuItem() {
     contextMenu?.removeEventListener("popupshowing", updateMenuItem);
     menuItem?.removeEventListener("command", openInRegularWindow);
     menuItem?.remove();
@@ -124,17 +120,56 @@
     menuItem = null;
   }
 
+  function syncTaskbarTabState() {
+    if (isTaskbarTab()) {
+      installContextMenuItem();
+    } else {
+      removeContextMenuItem();
+    }
+  }
+
+  function destroy() {
+    if (destroyed) return;
+    destroyed = true;
+
+    if (startupObserver) {
+      Services.obs.removeObserver(startupObserver, STARTUP_TOPIC);
+      startupObserver = null;
+    }
+
+    for (const observer of newWindowObservers) {
+      Services.obs.removeObserver(observer, STARTUP_TOPIC);
+    }
+    newWindowObservers.clear();
+
+    rootObserver?.disconnect();
+    rootObserver = null;
+    removeContextMenuItem();
+  }
+
   function onDelayedStartup(subject) {
     if (subject !== window) return;
     Services.obs.removeObserver(onDelayedStartup, STARTUP_TOPIC);
     startupObserver = null;
-    installContextMenuItem();
+    syncTaskbarTabState();
   }
 
+  // Sine must be able to clean this script up when the mod is disabled or
+  // updated, not only when the browser window itself closes.
+  window.addUnloadListener?.(destroy);
   window.addEventListener("unload", destroy, { once: true });
 
+  // Taskbar Tab state may be applied after the chrome document is created.
+  // Watch only this root attribute; ordinary browser windows never receive
+  // context-menu changes.
+  rootObserver = new MutationObserver(syncTaskbarTabState);
+  rootObserver.observe(root, {
+    attributes: true,
+    attributeFilter: ["taskbartab"],
+  });
+
   if (gBrowserInit.delayedStartupFinished) {
-    installContextMenuItem();
+    syncTaskbarTabState();
   } else {
     startupObserver = onDelayedStartup;
     Services.obs.addObserver(onDelayedStartup, STARTUP_TOPIC);
