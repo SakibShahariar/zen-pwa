@@ -18,6 +18,27 @@
 }
 
 /*
+ * Polished native toolbar:
+ * Keep Zen's own Compact Mode visibility, positioning, and animation logic.
+ * Only refine the surface shown when the native toolbar is revealed.
+ */
+:root[taskbartab] #nav-bar {
+  background-color: var(--toolbar-bgcolor) !important;
+}
+
+@supports (backdrop-filter: blur(1px)) {
+  :root[taskbartab] #nav-bar {
+    background-color: color-mix(
+      in srgb,
+      var(--toolbar-bgcolor) 88%,
+      transparent
+    ) !important;
+    backdrop-filter: blur(16px) saturate(1.15);
+    border-bottom: 1px solid color-mix(in srgb, currentColor 10%, transparent);
+  }
+}
+
+/*
  * Narrow-window fallback:
  * Hide the navigation toolbar's controls when the app window gets very narrow.
  * Keep the surrounding nav bar and native title-bar/window controls intact.
