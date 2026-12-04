@@ -1,12 +1,12 @@
 {
   "id": "zen-pwa",
   "name": "Zen PWA",
-  "description": "Cleans up Firefox Taskbar Tab windows in Zen Browser and adds an optional action to open pages in a regular Zen window.",
+  "description": "Cleans up Firefox Taskbar Tab windows in Zen Browser and adds an action to open pages in a regular Zen window.",
   "homepage": "https://github.com/SakibShahariar/zen-pwa",
   "readme": "https://raw.githubusercontent.com/SakibShahariar/zen-pwa/main/README.md",
   "author": "SakibShahariar",
-  "version": "0.4.1",
-  "updatedAt": "2026-12-04T21:56:43Z",
+  "version": "0.4.2",
+  "updatedAt": "2026-12-04T21:57:47Z",
   "style": {
     "chrome": "style.css"
   },
