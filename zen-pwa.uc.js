@@ -1,6 +1,6 @@
 // ==UserScript==
 // @name           Zen PWA
-// @description    Adds a Taskbar Tab action to open the current page in a regular Zen window
+// @description    Adds an app-style headerbar and an action to open the current page in a regular Zen window
 // @include        main
 // ==/UserScript==
 
@@ -9,17 +9,23 @@
 
   const MENU_ID = "zen-pwa-open-in-browser-window";
   const MENU_LABEL = "Open in New Zen Window";
+  const HEADERBAR_ID = "zen-pwa-headerbar";
   const STARTUP_TOPIC = "browser-delayed-startup-finished";
   const root = document.documentElement;
 
   let contextMenu = null;
   let menuItem = null;
   let startupObserver = null;
-  const newWindowObservers = new Set();
-  let rootObserver = null;
+  let headerbar = null;
+  let favicon = null;
+  let titleLabel = null;
+  let maximizeButton = null;
+  let headerbarObserver = null;
   let popupObserver = null;
+  let rootObserver = null;
   let destroyed = false;
 
+  const newWindowObservers = new Set();
   const isTaskbarTab = () => root.hasAttribute("taskbartab");
 
   function currentWebURL() {
@@ -83,6 +89,178 @@
     Services.obs.addObserver(observer, STARTUP_TOPIC);
   }
 
+  function createWindowButton(id, label, tooltip, command) {
+    const button = document.createXULElement("toolbarbutton");
+    button.id = id;
+    button.className = "zen-pwa-window-button";
+    button.setAttribute("label", label);
+    button.setAttribute("tooltiptext", tooltip);
+    button.setAttribute("aria-label", tooltip);
+    button.addEventListener("command", command);
+    return button;
+  }
+
+  function updateWindowButtons() {
+    if (!maximizeButton) return;
+    const maximized = window.windowState === window.STATE_MAXIMIZED;
+    maximizeButton.setAttribute("label", maximized ? "❐" : "□");
+    maximizeButton.setAttribute(
+      "tooltiptext",
+      maximized ? "Restore" : "Maximize"
+    );
+    maximizeButton.setAttribute(
+      "aria-label",
+      maximized ? "Restore window" : "Maximize window"
+    );
+  }
+
+  function updateHeaderbarDetails() {
+    if (!headerbar || !isTaskbarTab()) return;
+
+    const browser = gBrowser?.selectedBrowser;
+    const title =
+      browser?.contentTitle ||
+      browser?.contentDocument?.title ||
+      "Web App";
+    const iconURL = browser?.mIconURL || "";
+
+    titleLabel?.setAttribute("value", title);
+    titleLabel?.setAttribute("tooltiptext", title);
+
+    if (favicon) {
+      if (iconURL) {
+        favicon.setAttribute("src", iconURL);
+        favicon.hidden = false;
+      } else {
+        favicon.removeAttribute("src");
+        favicon.hidden = true;
+      }
+    }
+
+    updateWindowButtons();
+  }
+
+  function onPageShow() {
+    updateHeaderbarDetails();
+  }
+
+  function onTitleChanged() {
+    updateHeaderbarDetails();
+  }
+
+  function onTabAttributeModified() {
+    updateHeaderbarDetails();
+  }
+
+  function installHeaderbar() {
+    if (destroyed || !isTaskbarTab() || headerbar) return;
+
+    const appContent = document.getElementById("appcontent");
+    if (!appContent?.parentNode) {
+      if (!headerbarObserver) {
+        headerbarObserver = new MutationObserver(() => {
+          if (!isTaskbarTab()) {
+            headerbarObserver.disconnect();
+            headerbarObserver = null;
+            return;
+          }
+          if (document.getElementById("appcontent")?.parentNode) {
+            headerbarObserver.disconnect();
+            headerbarObserver = null;
+            installHeaderbar();
+          }
+        });
+        headerbarObserver.observe(root, { childList: true, subtree: true });
+      }
+      return;
+    }
+
+    headerbar = document.createXULElement("hbox");
+    headerbar.id = HEADERBAR_ID;
+    headerbar.setAttribute("align", "center");
+    headerbar.setAttribute("role", "toolbar");
+    headerbar.setAttribute("aria-label", "Web app window controls");
+
+    favicon = document.createXULElement("image");
+    favicon.id = "zen-pwa-headerbar-favicon";
+    favicon.setAttribute("alt", "");
+    favicon.hidden = true;
+
+    titleLabel = document.createXULElement("label");
+    titleLabel.id = "zen-pwa-headerbar-title";
+    titleLabel.setAttribute("crop", "end");
+    titleLabel.setAttribute("flex", "1");
+
+    const titleArea = document.createXULElement("hbox");
+    titleArea.id = "zen-pwa-headerbar-title-area";
+    titleArea.setAttribute("align", "center");
+    titleArea.setAttribute("flex", "1");
+    titleArea.append(favicon, titleLabel);
+
+    const controls = document.createXULElement("hbox");
+    controls.id = "zen-pwa-headerbar-controls";
+    controls.setAttribute("align", "center");
+
+    const minimizeButton = createWindowButton(
+      "zen-pwa-minimize",
+      "−",
+      "Minimize",
+      () => window.minimize()
+    );
+    maximizeButton = createWindowButton(
+      "zen-pwa-maximize",
+      "□",
+      "Maximize",
+      () => {
+        if (window.windowState === window.STATE_MAXIMIZED) {
+          window.restore();
+        } else {
+          window.maximize();
+        }
+        updateWindowButtons();
+      }
+    );
+    const closeButton = createWindowButton(
+      "zen-pwa-close",
+      "×",
+      "Close",
+      () => window.close()
+    );
+
+    controls.append(minimizeButton, maximizeButton, closeButton);
+    headerbar.append(titleArea, controls);
+    appContent.parentNode.insertBefore(headerbar, appContent);
+
+    window.addEventListener("pageshow", onPageShow, true);
+    window.addEventListener("DOMTitleChanged", onTitleChanged, true);
+    window.addEventListener("sizemodechange", updateWindowButtons);
+    gBrowser?.tabContainer?.addEventListener(
+      "TabAttrModified",
+      onTabAttributeModified
+    );
+
+    updateHeaderbarDetails();
+  }
+
+  function removeHeaderbar() {
+    headerbarObserver?.disconnect();
+    headerbarObserver = null;
+
+    window.removeEventListener("pageshow", onPageShow, true);
+    window.removeEventListener("DOMTitleChanged", onTitleChanged, true);
+    window.removeEventListener("sizemodechange", updateWindowButtons);
+    gBrowser?.tabContainer?.removeEventListener(
+      "TabAttrModified",
+      onTabAttributeModified
+    );
+
+    headerbar?.remove();
+    headerbar = null;
+    favicon = null;
+    titleLabel = null;
+    maximizeButton = null;
+  }
+
   function updateMenuItem() {
     if (!menuItem) return;
     const available = isTaskbarTab() && Boolean(currentWebURL());
@@ -100,8 +278,6 @@
 
     const popup = document.getElementById("contentAreaContextMenu");
     if (!popup) {
-      // Some browser builds create popup elements after delayed startup.
-      // Keep watching until the page context menu is actually in the document.
       if (!popupObserver) {
         popupObserver = new MutationObserver(() => {
           if (!isTaskbarTab()) {
@@ -125,7 +301,9 @@
     menuItem.setAttribute("label", MENU_LABEL);
     menuItem.addEventListener("command", openInRegularWindow);
 
-    const navigationSeparator = contextMenu.querySelector("#context-sep-navigation");
+    const navigationSeparator = contextMenu.querySelector(
+      "#context-sep-navigation"
+    );
     if (navigationSeparator?.parentNode === contextMenu) {
       contextMenu.insertBefore(menuItem, navigationSeparator.nextSibling);
     } else {
@@ -147,8 +325,10 @@
 
   function syncTaskbarTabState() {
     if (isTaskbarTab()) {
+      installHeaderbar();
       installContextMenuItem();
     } else {
+      removeHeaderbar();
       removeContextMenuItem();
     }
   }
@@ -169,6 +349,7 @@
 
     rootObserver?.disconnect();
     rootObserver = null;
+    removeHeaderbar();
     removeContextMenuItem();
   }
 
@@ -179,14 +360,9 @@
     syncTaskbarTabState();
   }
 
-  // Sine must be able to clean this script up when the mod is disabled or
-  // updated, not only when the browser window itself closes.
   window.addUnloadListener?.(destroy);
   window.addEventListener("unload", destroy, { once: true });
 
-  // Taskbar Tab state may be applied after the chrome document is created.
-  // Watch only this root attribute; ordinary browser windows never receive
-  // context-menu changes.
   rootObserver = new MutationObserver(syncTaskbarTabState);
   rootObserver.observe(root, {
     attributes: true,
