@@ -18,7 +18,7 @@
   let contextMenu = null;
   let menuItem = null;
   let startupObserver = null;
-  let newWindowObserver = null;
+  const newWindowObservers = new Set();
 
   function currentWebURL() {
     const uri = gBrowser?.selectedBrowser?.currentURI;
@@ -68,19 +68,16 @@
       return;
     }
 
-    // Keep the observer local to this launch so repeated invocations cannot
-    // overwrite a pending observer.
+    // Track each pending window independently so rapid repeated invocations
+    // cannot overwrite another window's startup observer.
     const observer = subject => {
       if (subject !== newWindow) return;
       Services.obs.removeObserver(observer, STARTUP_TOPIC);
-      if (newWindowObserver === observer) newWindowObserver = null;
+      newWindowObservers.delete(observer);
       openPage();
     };
 
-    if (newWindowObserver) {
-      Services.obs.removeObserver(newWindowObserver, STARTUP_TOPIC);
-    }
-    newWindowObserver = observer;
+    newWindowObservers.add(observer);
     Services.obs.addObserver(observer, STARTUP_TOPIC);
   }
 
@@ -116,10 +113,10 @@
       Services.obs.removeObserver(startupObserver, STARTUP_TOPIC);
       startupObserver = null;
     }
-    if (newWindowObserver) {
-      Services.obs.removeObserver(newWindowObserver, STARTUP_TOPIC);
-      newWindowObserver = null;
+    for (const observer of newWindowObservers) {
+      Services.obs.removeObserver(observer, STARTUP_TOPIC);
     }
+    newWindowObservers.clear();
     contextMenu?.removeEventListener("popupshowing", updateMenuItem);
     menuItem?.removeEventListener("command", openInRegularWindow);
     menuItem?.remove();
