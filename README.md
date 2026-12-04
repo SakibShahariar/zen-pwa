@@ -1,0 +1,67 @@
+# Zen PWA
+
+A small, CSS-only Sine mod that cleans up Firefox Taskbar Tab (web app) windows in Zen Browser.
+
+It removes the empty Zen tab/sidebar chrome from standalone web-app windows while preserving Zen's native Compact Mode behavior. The navigation bar stays available on hover, and window controls are left to Zen and the operating system.
+
+> **Status: Early testing.** The selectors are based on Zen's current UI and the reported Taskbar Tabs behavior. This mod has not yet been verified across Zen versions, operating systems, or window layouts.
+
+## What it changes
+
+- Hides the unused `#navigator-toolbox` area in Taskbar Tab windows.
+- Hides the associated `#zen-sidebar-splitter`.
+- Leaves `#nav-bar` and `#zen-appcontent-navbar-wrapper` untouched so Zen can keep its native Compact Mode URL-bar reveal behavior.
+- Does not force title-bar or window-control buttons to remain visible. Their normal native hover behavior is preserved.
+- Does not affect ordinary Zen browser windows.
+
+The CSS uses Firefox's `taskbartab` document attribute, so it applies to Taskbar Tab windows without hard-coding an individual app UUID.
+
+## Requirements
+
+- Zen Browser with Sine installed.
+- Firefox Web Apps / Taskbar Tabs support available in your Zen build.
+- The preference `browser.taskbarTabs.enabled` set to `true`.
+
+Zen may disable this Firefox preference by default. If the feature is unavailable, open `about:config`, find `browser.taskbarTabs.enabled`, set it to `true`, and restart Zen. Availability and the way web apps are launched depend on the Zen build and operating system.
+
+This mod styles existing Taskbar Tab windows; it does **not** add a separate PWA installer or implement web-app manifest support itself.
+
+## Install with Sine
+
+1. Install [Sine](https://github.com/CosmoCreeper/Sine) in Zen Browser.
+2. Open Zen Settings → Sine Mods.
+3. Use the option to add a mod from a GitHub repository.
+4. Enter `SakibShahariar/zen-pwa`.
+5. Install or enable the mod, then restart Zen if Sine requests it.
+6. Enable Firefox Taskbar Tabs as described under [Requirements](#requirements), if they are not already enabled.
+
+This mod contains CSS only. You do not need to enable JavaScript from unofficial sources for it.
+
+## How to test
+
+Please test with at least one Taskbar Tab window and an ordinary Zen window open.
+
+- [ ] The Taskbar Tab window has no empty Zen tab/sidebar area.
+- [ ] Moving the pointer to the top edge reveals the URL bar using Zen's normal Compact Mode animation.
+- [ ] Moving the pointer away hides the URL bar again.
+- [ ] Native window controls remain usable and retain their normal hover behavior.
+- [ ] Ordinary Zen windows are unchanged.
+- [ ] Check both left- and right-sided Zen layouts if available.
+
+If something is wrong, report your Zen version, operating system, window layout, whether Compact Mode is enabled, and a screenshot.
+
+## Known limitations
+
+- This is a UI workaround, not native Zen PWA support.
+- Firefox Taskbar Tabs support differs by platform and Zen build. macOS support is not provided by Firefox's current Taskbar Tabs implementation.
+- Zen may change its internal element IDs or layout in future updates.
+- Other CSS mods can conflict with these selectors.
+- The mod has not yet been tested on the author's machine; reports from different layouts and platforms are welcome.
+
+## Technical notes
+
+The stylesheet is scoped to `:root[taskbartab]`, an attribute Firefox sets on Taskbar Tab windows. It deliberately does not hide the navigation bar or its wrapper: doing so can break Zen's native hover-to-reveal behavior in Compact Mode.
+
+## License
+
+MIT. See [LICENSE](LICENSE).
