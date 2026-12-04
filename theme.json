@@ -5,8 +5,8 @@
   "homepage": "https://github.com/SakibShahariar/zen-pwa",
   "readme": "https://raw.githubusercontent.com/SakibShahariar/zen-pwa/main/README.md",
   "author": "SakibShahariar",
-  "version": "0.4.2",
-  "updatedAt": "2026-12-04T21:57:47Z",
+  "version": "0.4.3",
+  "updatedAt": "2026-12-05T00:00:00Z",
   "style": {
     "chrome": "style.css"
   },
