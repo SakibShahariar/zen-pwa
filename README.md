@@ -10,7 +10,8 @@ It removes the empty Zen tab/sidebar chrome from standalone web-app windows whil
 
 - Hides the unused `#navigator-toolbox` area in Taskbar Tab windows.
 - Hides the associated `#zen-sidebar-splitter`.
-- Leaves `#nav-bar` and `#zen-appcontent-navbar-wrapper` untouched so Zen can keep its native Compact Mode URL-bar reveal behavior.
+- Keeps `#nav-bar` and `#zen-appcontent-navbar-wrapper` in place so Zen's native Compact Mode behavior remains available at normal widths.
+- At viewport widths of 600px or less, hides `#nav-bar-customization-target` and the overflow button to reduce the toolbar's contribution to the minimum window width. The navigation controls (including the URL bar) are unavailable at that narrow size; native title-bar controls are not targeted.
 - Does not force title-bar or window-control buttons to remain visible. Their normal native hover behavior is preserved.
 - Does not affect ordinary Zen browser windows.
 
@@ -44,7 +45,8 @@ Please test with at least one Taskbar Tab window and an ordinary Zen window open
 - [ ] The Taskbar Tab window has no empty Zen tab/sidebar area.
 - [ ] Moving the pointer to the top edge reveals the URL bar using Zen's normal Compact Mode animation.
 - [ ] Moving the pointer away hides the URL bar again.
-- [ ] Native window controls remain usable and retain their normal hover behavior.
+- [ ] Native window controls remain usable and retain their normal hover behavior, including when the window is narrower than 600px.
+- [ ] At widths of 600px or less, the navigation toolbar controls disappear; above that width, they return.
 - [ ] Ordinary Zen windows are unchanged.
 - [ ] Check both left- and right-sided Zen layouts if available.
 
@@ -60,7 +62,7 @@ If something is wrong, report your Zen version, operating system, window layout,
 
 ## Technical notes
 
-The stylesheet is scoped to `:root[taskbartab]`, an attribute Firefox sets on Taskbar Tab windows. It deliberately does not hide the navigation bar or its wrapper: doing so can break Zen's native hover-to-reveal behavior in Compact Mode.
+The stylesheet is scoped to `:root[taskbartab]`, an attribute Firefox sets on Taskbar Tab windows. It keeps the navigation bar and its wrapper in place, but hides the navigation bar's customization target at widths of 600px or less. This narrow-window fallback trades access to the URL bar and toolbar buttons for more room. The breakpoint is a CSS viewport-width threshold, not a guarantee that Firefox's native minimum window size can be bypassed.
 
 ## License
 
