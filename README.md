@@ -2,7 +2,7 @@
 
 A single Sine mod that cleans up Firefox Taskbar Tab (web app) windows in Zen Browser and adds a context-menu action to open the current page in a regular Zen window.
 
-It removes the empty Zen tab/sidebar chrome from standalone web-app windows while preserving Zen's native Compact Mode behavior. The native navigation bar remains responsible for its hover reveal; Zen PWA adds a subtle translucent, blurred toolbar surface when that bar is visible.
+It removes the empty Zen tab/sidebar chrome from standalone web-app windows while leaving Zen's native Compact Mode toolbar completely untouched. When Compact Mode is enabled, the URL bar and navigation controls appear on top-edge hover and hide again when the pointer leaves.
 
 ## Features
 
@@ -10,9 +10,9 @@ It removes the empty Zen tab/sidebar chrome from standalone web-app windows whil
 
 - Hides the unused `#navigator-toolbox` area in Taskbar Tab windows.
 - Hides the associated `#zen-sidebar-splitter`.
-- Keeps `#nav-bar` and `#zen-appcontent-navbar-wrapper` in place so Zen's native Compact Mode behavior remains available at normal widths.
-- Adds a subtle translucent toolbar surface with backdrop blur where supported. Browsers without `backdrop-filter` support fall back to the normal toolbar background.
-- At viewport widths of 600px or less, hides `#nav-bar-customization-target` and the overflow button to reduce the toolbar's contribution to the minimum window width. The navigation controls (including the URL bar) are unavailable at that narrow size; native title-bar controls are not targeted.
+- Does not hide or restyle `#nav-bar` or `#zen-appcontent-navbar-wrapper`; Zen retains full control of toolbar visibility, positioning, and Compact Mode's native hover animation.
+- Keeps the navigation controls available at narrow window widths rather than hiding the URL bar below an arbitrary breakpoint.
+- Does not target native title-bar or window-control buttons.
 - Does not force title-bar or window-control buttons to remain visible. Their normal native hover behavior is preserved.
 - Does not affect ordinary Zen browser windows.
 
@@ -57,9 +57,9 @@ Please test with at least one Taskbar Tab window and an ordinary Zen window open
 - [ ] The Taskbar Tab window has no empty Zen tab/sidebar area.
 - [ ] Moving the pointer to the top edge reveals the URL bar using Zen's normal Compact Mode animation.
 - [ ] Moving the pointer away hides the URL bar again.
-- [ ] The revealed toolbar has a subtle translucent/blurred surface on supported systems, without making its controls hard to read.
-- [ ] Native window controls remain usable and retain their normal hover behavior, including when the window is narrower than 600px.
-- [ ] At widths of 600px or less, the navigation toolbar controls disappear; above that width, they return.
+- [ ] The revealed toolbar uses Zen's native appearance and remains readable.
+- [ ] The URL bar and navigation controls remain available on hover at narrow and wide window widths.
+- [ ] Native window controls remain usable and retain their normal hover behavior.
 - [ ] Ordinary Zen windows and their context menus look unchanged.
 
 ### Context-menu action
@@ -88,7 +88,7 @@ If something is wrong, report your Zen version, Sine version, operating system, 
 
 ## Technical notes
 
-The stylesheet is scoped to `:root[taskbartab]`. It keeps the navigation bar and its wrapper in place, styles only the native `#nav-bar` surface, and does not take over Compact Mode's visibility or animation behavior. At widths of 600px or less, it hides the navigation bar's customization target.
+The stylesheet is scoped to `:root[taskbartab]`. It hides only `#navigator-toolbox` and `#zen-sidebar-splitter`. It deliberately leaves `#nav-bar` and `#zen-appcontent-navbar-wrapper` untouched so Zen's native Compact Mode implementation controls the toolbar's hover reveal and animation at every window width.
 
 The userChrome script targets the browser chrome document, checks for the Taskbar Tab attribute, waits for delayed browser startup, and watches for the page context-menu popup if it is created later. It adds one item to the page context menu and removes its menu item and observers when the window unloads. The action is enabled only for HTTP and HTTPS URLs and uses Zen's trusted-link-opening path.
 
