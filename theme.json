@@ -1,19 +1,19 @@
 {
   "id": "zen-pwa",
   "name": "Zen PWA",
-  "description": "Cleans up Firefox Taskbar Tab windows in Zen Browser and adds an action to open pages in a regular Zen window.",
+  "description": "Adds an app-style headerbar to Zen Taskbar Tab windows and an action to open pages in a regular Zen window.",
   "homepage": "https://github.com/SakibShahariar/zen-pwa",
   "readme": "https://raw.githubusercontent.com/SakibShahariar/zen-pwa/main/README.md",
   "author": "SakibShahariar",
-  "version": "0.4.3",
-  "updatedAt": "2026-12-05T00:00:00Z",
+  "version": "0.5.0",
+  "updatedAt": "2026-12-04T22:19:16Z",
   "style": {
     "chrome": "style.css"
   },
   "scripts": {
     "zen-pwa.uc.js": {
-      "name": "Open in New Zen Window",
-      "description": "Adds an action to open the current Taskbar Tab page in a regular Zen window.",
+      "name": "Zen PWA Headerbar",
+      "description": "Adds app-style window controls and an action to open the current Taskbar Tab page in a regular Zen window.",
       "include": [
         "chrome://browser/content/browser.xhtml"
       ]
@@ -24,7 +24,7 @@
     "pwa",
     "web-apps",
     "taskbar-tabs",
-    "compact-mode"
+    "headerbar"
   ],
   "fork": [
     "zen"
