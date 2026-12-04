@@ -5,7 +5,7 @@
   "homepage": "https://github.com/SakibShahariar/zen-pwa",
   "readme": "https://raw.githubusercontent.com/SakibShahariar/zen-pwa/main/README.md",
   "author": "SakibShahariar",
-  "version": "0.3.0",
+  "version": "0.3.1",
   "scripts": {
     "zen-pwa.uc.js": {
       "name": "Open in New Zen Window",
