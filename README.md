@@ -1,12 +1,12 @@
 # Zen PWA
 
-A Sine mod that cleans up Firefox Taskbar Tab (web app) windows in Zen Browser and adds a small app-specific convenience action.
+A Sine mod that cleans up Firefox Taskbar Tab (web app) windows in Zen Browser. Its optional JavaScript action is published as a separate Sine mod so styling and behavior can be enabled or disabled independently.
 
 It removes the empty Zen tab/sidebar chrome from standalone web-app windows while preserving Zen's native Compact Mode behavior. The native navigation bar remains responsible for its hover reveal; Zen PWA adds a subtle translucent, blurred toolbar surface when that bar is visible.
 
 ## Features
 
-### Taskbar Tab cleanup
+### Taskbar Tab cleanup — Zen PWA
 
 - Hides the unused `#navigator-toolbox` area in Taskbar Tab windows.
 - Hides the associated `#zen-sidebar-splitter`.
@@ -16,42 +16,44 @@ It removes the empty Zen tab/sidebar chrome from standalone web-app windows whil
 - Does not force title-bar or window-control buttons to remain visible. Their normal native hover behavior is preserved.
 - Does not affect ordinary Zen browser windows.
 
-### Open in a regular Zen window
+### Optional context-menu action — Zen PWA Actions
 
-Right-click inside a Taskbar Tab web app and choose **Open in New Zen Window**.
+Install the separate **Zen PWA Actions** mod to add **Open in New Zen Window** to Taskbar Tab page context menus.
 
 - Opens the current HTTP or HTTPS page in a regular Zen window, in a new tab.
 - Reuses an already-open regular Zen window when one exists.
 - Creates a regular Zen window first when the Taskbar Tab is the only browser window.
 - The action is hidden for pages that are not HTTP or HTTPS.
-- The script is scoped to Taskbar Tab windows; it does not add the menu item to ordinary Zen windows.
+- The script checks the Taskbar Tab document attribute before installing the item.
 
-The CSS uses Firefox's `taskbartab` document attribute, so it applies to Taskbar Tab windows without hard-coding an individual app UUID. The JavaScript checks the same attribute before installing its context-menu action.
+Keeping this action separate is intentional: you can disable **Zen PWA Actions** in Sine while leaving **Zen PWA** styling enabled. This makes it possible to isolate whether a visual issue comes from the stylesheet or the JavaScript behavior.
 
 ## Requirements
 
 - Zen Browser with Sine installed.
 - Firefox Web Apps / Taskbar Tabs support available in your Zen build.
 - The preference `browser.taskbarTabs.enabled` set to `true`.
-- **Enable installing JS from unofficial sources** in Sine's settings to use the context-menu action.
+- **Enable installing JS from unofficial sources** in Sine only if you install **Zen PWA Actions**.
 
 Zen may disable the Taskbar Tabs preference by default. If the feature is unavailable, open `about:config`, find `browser.taskbarTabs.enabled`, set it to `true`, and restart Zen. Availability and the way web apps are launched depend on the Zen build and operating system.
-
-If JavaScript from unofficial sources is disabled, the stylesheet can still load, but the **Open in New Zen Window** action will not be available.
 
 ## Install with Sine
 
 1. Install [Sine](https://github.com/CosmoCreeper/Sine) in Zen Browser.
 2. Open Zen Settings → Sine Mods.
-3. In Sine's settings, enable **Enable installing JS from unofficial sources**.
-4. Use the option to add a mod from a GitHub repository.
-5. Enter `SakibShahariar/zen-pwa`.
-6. Install or enable the mod, then fully restart Zen if Sine requests it.
+3. Add the repository `SakibShahariar/zen-pwa` and install **Zen PWA**. This is the CSS-only part.
+4. To also get the context-menu action, add the repository subfolder `SakibShahariar/zen-pwa/actions` as a second mod and install **Zen PWA Actions**.
+5. Enable **Enable installing JS from unofficial sources** in Sine if you installed the actions mod.
+6. Fully restart Zen if Sine requests it.
 7. Enable Firefox Taskbar Tabs as described under [Requirements](#requirements), if they are not already enabled.
+
+You can keep **Zen PWA** enabled and turn **Zen PWA Actions** off independently from Sine's mod list.
 
 ## How to test
 
 Please test with at least one Taskbar Tab window and an ordinary Zen window open.
+
+### Styling mod
 
 - [ ] The Taskbar Tab window has no empty Zen tab/sidebar area.
 - [ ] Moving the pointer to the top edge reveals the URL bar using Zen's normal Compact Mode animation.
@@ -59,15 +61,20 @@ Please test with at least one Taskbar Tab window and an ordinary Zen window open
 - [ ] The revealed toolbar has a subtle translucent/blurred surface on supported systems, without making its controls hard to read.
 - [ ] Native window controls remain usable and retain their normal hover behavior, including when the window is narrower than 600px.
 - [ ] At widths of 600px or less, the navigation toolbar controls disappear; above that width, they return.
+- [ ] Ordinary Zen windows and their context menus look unchanged with only **Zen PWA** enabled.
+
+### Optional actions mod
+
 - [ ] Right-clicking a normal web page in a Taskbar Tab shows **Open in New Zen Window**.
 - [ ] Choosing the action opens the same page in an existing regular Zen window.
 - [ ] With no regular Zen window open, choosing the action creates one and opens the page there.
 - [ ] The action is hidden on non-HTTP(S) pages.
-- [ ] Ordinary Zen windows are unchanged and do not receive the custom menu item.
+- [ ] Ordinary Zen windows do not receive the custom menu item.
+- [ ] Disable **Zen PWA Actions** while keeping **Zen PWA** enabled; confirm the context-menu behavior returns to baseline.
 - [ ] Check both left- and right-sided Zen layouts if available.
 - [ ] Check light and dark browser themes.
 
-If something is wrong, report your Zen version, Sine version, operating system, window layout, whether Compact Mode is enabled, and a screenshot.
+If something is wrong, report your Zen version, Sine version, operating system, window layout, whether Compact Mode is enabled, which of the two mods are enabled, and a screenshot.
 
 ## Known limitations
 
@@ -76,13 +83,13 @@ If something is wrong, report your Zen version, Sine version, operating system, 
 - Zen may change its internal element IDs or layout in future updates.
 - Other CSS or JavaScript mods can conflict with these selectors or context-menu hooks.
 - The translucent toolbar treatment depends on browser support for `backdrop-filter` and `color-mix()`; a normal toolbar background remains as the fallback.
-- The JavaScript action is available only when Sine is permitted to load unofficial JavaScript mods.
+- The JavaScript action requires Sine to be permitted to load unofficial JavaScript mods.
 
 ## Technical notes
 
-The stylesheet is scoped to `:root[taskbartab]`, an attribute Firefox sets on Taskbar Tab windows. It keeps the navigation bar and its wrapper in place, and styles only the native `#nav-bar` surface; it does not take over Compact Mode's visibility or animation behavior. At widths of 600px or less, it hides the navigation bar's customization target. This narrow-window fallback trades access to the URL bar and toolbar buttons for more room.
+The styling mod contains only `style.css`. Its selectors are scoped to `:root[taskbartab]`, an attribute Firefox sets on Taskbar Tab windows. It keeps the navigation bar and its wrapper in place, and styles only the native `#nav-bar` surface; it does not take over Compact Mode's visibility or animation behavior. At widths of 600px or less, it hides the navigation bar's customization target.
 
-The Sine script is registered through the `scripts` section in `theme.json` and targets the browser chrome document. It waits for delayed browser startup, checks the Taskbar Tab attribute, and adds one item to the page context menu. It removes its menu item and observers when the window unloads. It only opens HTTP and HTTPS URLs and uses Zen's trusted-link-opening path.
+The optional actions mod lives in the `actions/` subfolder and contains the Sine JavaScript registration and userChrome script. It targets the browser chrome document, checks for the Taskbar Tab attribute, waits for delayed browser startup, and adds one item to the page context menu. It removes its menu item and observers when the window unloads. It only opens HTTP and HTTPS URLs and uses Zen's trusted-link-opening path.
 
 ## License
 
