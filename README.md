@@ -23,8 +23,9 @@ Install the separate **Zen PWA Actions** mod to add **Open in New Zen Window** t
 - Opens the current HTTP or HTTPS page in a regular Zen window, in a new tab.
 - Reuses an already-open regular Zen window when one exists.
 - Creates a regular Zen window first when the Taskbar Tab is the only browser window.
-- The action is hidden for pages that are not HTTP or HTTPS.
-- The script checks the Taskbar Tab document attribute before installing the item.
+- The action remains visible but is disabled for pages that are not HTTP or HTTPS.
+- Ordinary Zen windows do not receive the custom menu item.
+- The script waits for the page context menu to exist if Zen creates it after browser startup.
 
 Keeping this action separate is intentional: you can disable **Zen PWA Actions** in Sine while leaving **Zen PWA** styling enabled. This makes it possible to isolate whether a visual issue comes from the stylesheet or the JavaScript behavior.
 
@@ -68,7 +69,7 @@ Please test with at least one Taskbar Tab window and an ordinary Zen window open
 - [ ] Right-clicking a normal web page in a Taskbar Tab shows **Open in New Zen Window**.
 - [ ] Choosing the action opens the same page in an existing regular Zen window.
 - [ ] With no regular Zen window open, choosing the action creates one and opens the page there.
-- [ ] The action is hidden on non-HTTP(S) pages.
+- [ ] The action is disabled on non-HTTP(S) pages.
 - [ ] Ordinary Zen windows do not receive the custom menu item.
 - [ ] Disable **Zen PWA Actions** while keeping **Zen PWA** enabled; confirm the context-menu behavior returns to baseline.
 - [ ] Check both left- and right-sided Zen layouts if available.
@@ -89,7 +90,7 @@ If something is wrong, report your Zen version, Sine version, operating system, 
 
 The styling mod contains only `style.css`. Its selectors are scoped to `:root[taskbartab]`, an attribute Firefox sets on Taskbar Tab windows. It keeps the navigation bar and its wrapper in place, and styles only the native `#nav-bar` surface; it does not take over Compact Mode's visibility or animation behavior. At widths of 600px or less, it hides the navigation bar's customization target.
 
-The optional actions mod lives in the `actions/` subfolder and contains the Sine JavaScript registration and userChrome script. It targets the browser chrome document, checks for the Taskbar Tab attribute, waits for delayed browser startup, and adds one item to the page context menu. It removes its menu item and observers when the window unloads. It only opens HTTP and HTTPS URLs and uses Zen's trusted-link-opening path.
+The optional actions mod lives in the `actions/` subfolder and contains the Sine JavaScript registration and userChrome script. It targets the browser chrome document, checks for the Taskbar Tab attribute, waits for delayed browser startup, and watches for the page context-menu popup if it is created later. It adds one item to the page context menu and removes its menu item and observers when the window unloads. The action is enabled only for HTTP and HTTPS URLs and uses Zen's trusted-link-opening path.
 
 ## License
 
