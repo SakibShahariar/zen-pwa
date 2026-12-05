@@ -10,14 +10,14 @@ A Sine mod that gives Zen Browser's Taskbar Tab windows a compact, app-style hea
 - Shows the current website's favicon and page title.
 - Provides minimize, maximize/restore, and close controls.
 - Makes the empty headerbar area draggable.
-- Uses Zen's native theme text, toolbar-surface, hover, and border variables for consistent colors.
+- Uses Zen's native theme text and toolbar-surface colors, with the active Zen accent color for window-control hover, pressed, and keyboard-focus states.
 - Adds comfortable spacing between the window edge and the favicon/title.
 - Uses vector window-control icons with circular hover targets inspired by GNOME/Adwaita.
 - Keeps the headerbar compact and truncates long titles in narrow windows.
 - Hides the normal Zen browser toolbar and unused sidebar chrome only in Taskbar Tab windows.
 - Does not affect ordinary Zen browser windows.
 
-The headerbar is created by the mod's userChrome script. Its window buttons call the browser window's minimize, maximize/restore, and close methods; they are not website controls. Their colors follow Zen's native toolbox text and toolbar interaction variables, and the maximize icon tracks the actual maximized state. The headerbar background and separator also use Zen's browser-surface and border tokens. The controls use a GNOME/Adwaita-inspired visual style; they cannot read GNOME's custom `button-layout` GSettings value from the userChrome script, so their order remains minimize, maximize, close.
+The headerbar is created by the mod's userChrome script. Its window buttons call the browser window's minimize, maximize/restore, and close methods; they are not website controls. Their icon color follows Zen's native toolbox text color. Hover, pressed, and keyboard-focus states use `--zen-primary-color` (falling back to the system `AccentColor`) so custom Zen accents are reflected without tinting the entire headerbar. The headerbar background and separator use Zen's browser-surface and border tokens. The controls use a GNOME/Adwaita-inspired visual style; they cannot read GNOME's custom `button-layout` GSettings value from the userChrome script, so their order remains minimize, maximize, close.
 
 ### Open in New Zen Window
 

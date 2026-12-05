@@ -124,22 +124,23 @@
 }
 
 :root[taskbartab] .zen-pwa-window-button:hover {
-  background: var(--toolbarbutton-background-color-hover, var(--zen-toolbar-element-bg, rgba(127, 127, 127, 0.16))) !important;
-  border-color: var(--zen-colors-border, transparent) !important;
+  background: color-mix(in srgb, var(--zen-primary-color, AccentColor) 14%, transparent) !important;
+  border-color: color-mix(in srgb, var(--zen-primary-color, AccentColor) 36%, transparent) !important;
 }
 
 :root[taskbartab] .zen-pwa-window-button:active {
-  background: var(--toolbarbutton-background-color-active, var(--zen-toolbar-element-bg-hover, rgba(127, 127, 127, 0.24))) !important;
+  background: color-mix(in srgb, var(--zen-primary-color, AccentColor) 24%, transparent) !important;
+  border-color: color-mix(in srgb, var(--zen-primary-color, AccentColor) 48%, transparent) !important;
 }
 
 :root[taskbartab] #zen-pwa-close:hover {
   color: var(--toolbox-textcolor, var(--toolbar-color, currentColor)) !important;
-  background: var(--toolbarbutton-background-color-hover, var(--zen-toolbar-element-bg, rgba(127, 127, 127, 0.16))) !important;
-  border-color: var(--zen-colors-border, transparent) !important;
+  background: color-mix(in srgb, var(--zen-primary-color, AccentColor) 14%, transparent) !important;
+  border-color: color-mix(in srgb, var(--zen-primary-color, AccentColor) 36%, transparent) !important;
 }
 
 :root[taskbartab] .zen-pwa-window-button:focus-visible {
-  outline: 2px solid var(--focus-outline-color, currentColor) !important;
+  outline: 2px solid var(--zen-primary-color, var(--focus-outline-color, currentColor)) !important;
   outline-offset: 2px !important;
 }
 
