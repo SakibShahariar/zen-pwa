@@ -102,7 +102,7 @@
   height: 12px !important;
   min-width: 12px !important;
   min-height: 12px !important;
-  background-color: var(--toolbox-textcolor, var(--toolbar-color, -moz-DialogText)) !important;
+  background-color: var(--zen-primary-color, AccentColor) !important;
   -moz-context-properties: fill, stroke;
   pointer-events: none !important;
 }
