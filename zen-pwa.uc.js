@@ -138,11 +138,18 @@
 
     if (favicon) {
       if (iconURL) {
+        // Use the favicon itself as a CSS alpha mask and recolor its visible
+        // silhouette with Zen's accent instead of displaying its original colors.
+        // JSON.stringify safely quotes and escapes the URL for CSS url(...).
+        favicon.removeAttribute("src");
         favicon.removeAttribute("data-fallback");
-        favicon.setAttribute("src", iconURL);
+        favicon.setAttribute("data-tinted", "true");
+        favicon.style.setProperty("mask-image", `url(${JSON.stringify(iconURL)})`);
         favicon.hidden = false;
       } else {
         favicon.removeAttribute("src");
+        favicon.removeAttribute("data-tinted");
+        favicon.style.removeProperty("mask-image");
         favicon.setAttribute("data-fallback", "true");
         favicon.hidden = false;
       }
