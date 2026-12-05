@@ -152,11 +152,39 @@
     updateHeaderbarDetails();
   }
 
+  function findHeaderbarInsertionPoint() {
+    // Older Firefox/Zen layouts expose #appcontent directly.
+    const appContent = document.getElementById("appcontent");
+    if (appContent?.parentNode) {
+      return {
+        parent: appContent.parentNode,
+        before: appContent,
+      };
+    }
+
+    // Current Zen Taskbar Tab windows use this nested app-content layout.
+    const appContentWrapper = document.getElementById(
+      "zen-appcontent-wrapper"
+    );
+    if (!appContentWrapper) return null;
+
+    const navbarWrapper = document.getElementById(
+      "zen-appcontent-navbar-wrapper"
+    );
+    return {
+      parent: appContentWrapper,
+      before:
+        navbarWrapper?.parentNode === appContentWrapper
+          ? navbarWrapper
+          : appContentWrapper.firstChild,
+    };
+  }
+
   function installHeaderbar() {
     if (destroyed || !isTaskbarTab() || headerbar) return;
 
-    const appContent = document.getElementById("appcontent");
-    if (!appContent?.parentNode) {
+    const insertionPoint = findHeaderbarInsertionPoint();
+    if (!insertionPoint) {
       if (!headerbarObserver) {
         headerbarObserver = new MutationObserver(() => {
           if (!isTaskbarTab()) {
@@ -164,7 +192,7 @@
             headerbarObserver = null;
             return;
           }
-          if (document.getElementById("appcontent")?.parentNode) {
+          if (findHeaderbarInsertionPoint()) {
             headerbarObserver.disconnect();
             headerbarObserver = null;
             installHeaderbar();
@@ -229,7 +257,7 @@
 
     controls.append(minimizeButton, maximizeButton, closeButton);
     headerbar.append(titleArea, controls);
-    appContent.parentNode.insertBefore(headerbar, appContent);
+    insertionPoint.parent.insertBefore(headerbar, insertionPoint.before);
 
     window.addEventListener("pageshow", onPageShow, true);
     window.addEventListener("DOMTitleChanged", onTitleChanged, true);

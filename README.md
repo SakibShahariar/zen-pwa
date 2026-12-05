@@ -87,7 +87,7 @@ If something is wrong, report your Zen version, Sine version, operating system, 
 
 ## Technical notes
 
-The stylesheet is scoped to `:root[taskbartab]`. It hides `#navigator-toolbox` and `#zen-sidebar-splitter`, then styles the custom `#zen-pwa-headerbar` inserted immediately before `#appcontent`. The script creates the title/favicon area and native-window action buttons, updates the title and favicon on page changes, and removes its listeners and injected UI when the window unloads or the Taskbar Tab attribute is removed.
+The stylesheet is scoped to `:root[taskbartab]`. It styles the custom `#zen-pwa-headerbar`. The script inserts that headerbar immediately before `#appcontent` on older layouts, or before `#zen-appcontent-navbar-wrapper` inside `#zen-appcontent-wrapper` on current Zen Taskbar Tab layouts. It creates the title/favicon area and native-window action buttons, updates the title and favicon on page changes, and removes its listeners and injected UI when the window unloads or the Taskbar Tab attribute is removed.
 
 The same script adds one item to the Taskbar Tab page context menu. It waits for delayed browser startup and for the context-menu popup to exist, and removes its menu item and observers during cleanup.
 
