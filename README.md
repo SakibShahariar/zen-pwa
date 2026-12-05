@@ -7,7 +7,8 @@ A Sine mod that gives Zen Browser's Taskbar Tab windows a compact, app-style hea
 ### Custom app headerbar
 
 - Adds a dedicated headerbar above the website content in Taskbar Tab windows.
-- Shows the current website's favicon and page title, with the title text using Zen's active accent color.
+- Shows the current website's original favicon and page title, with the title text using Zen's active accent color.
+- Shows a Zen-style, accent-colored symbolic app icon when a website has no favicon; existing multicolor favicons are left untouched.
 - Provides minimize, maximize/restore, and close controls.
 - Makes the empty headerbar area draggable.
 - Uses Zen's native theme text and toolbar-surface colors, with the active Zen accent color for window-control hover, pressed, and keyboard-focus states.
@@ -17,7 +18,7 @@ A Sine mod that gives Zen Browser's Taskbar Tab windows a compact, app-style hea
 - Hides the normal Zen browser toolbar and unused sidebar chrome only in Taskbar Tab windows.
 - Does not affect ordinary Zen browser windows.
 
-The headerbar is created by the mod's userChrome script. Its window buttons call the browser window's minimize, maximize/restore, and close methods; they are not website controls. Their icon masks receive Zen's active accent color directly through `--zen-primary-color` (falling back to the system `AccentColor`), avoiding inherited `currentColor` differences on XUL image elements. The icons therefore remain visibly accent-colored at rest, while hover, pressed, and keyboard-focus states use the same accent for their backgrounds and outlines without tinting the entire headerbar. The headerbar background and separator use Zen's browser-surface and border tokens. The controls use a GNOME/Adwaita-inspired visual style; they cannot read GNOME's custom `button-layout` GSettings value from the userChrome script, so their order remains minimize, maximize, close.
+When a page has no favicon, the script displays a CSS-masked symbolic window icon colored with Zen's primary accent; when a favicon exists, its original artwork is preserved. The headerbar is created by the mod's userChrome script. Its window buttons call the browser window's minimize, maximize/restore, and close methods; they are not website controls. Their icon masks receive Zen's active accent color directly through `--zen-primary-color` (falling back to the system `AccentColor`), avoiding inherited `currentColor` differences on XUL image elements. The icons therefore remain visibly accent-colored at rest, while hover, pressed, and keyboard-focus states use the same accent for their backgrounds and outlines without tinting the entire headerbar. The headerbar background and separator use Zen's browser-surface and border tokens. The controls use a GNOME/Adwaita-inspired visual style; they cannot read GNOME's custom `button-layout` GSettings value from the userChrome script, so their order remains minimize, maximize, close.
 
 ### Open in New Zen Window
 

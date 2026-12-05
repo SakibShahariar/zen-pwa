@@ -138,11 +138,13 @@
 
     if (favicon) {
       if (iconURL) {
+        favicon.removeAttribute("data-fallback");
         favicon.setAttribute("src", iconURL);
         favicon.hidden = false;
       } else {
         favicon.removeAttribute("src");
-        favicon.hidden = true;
+        favicon.setAttribute("data-fallback", "true");
+        favicon.hidden = false;
       }
     }
 
