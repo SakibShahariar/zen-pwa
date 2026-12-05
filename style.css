@@ -1,8 +1,6 @@
 /*
  * Zen PWA
- * Replace the browser chrome with a compact, app-style headerbar in Taskbar
- * Tab windows. The headerbar is injected by zen-pwa.uc.js; normal Zen windows
- * are not affected.
+ * Compact, theme-aware app headerbar for Taskbar Tab windows.
  */
 
 :root[taskbartab] {
@@ -66,38 +64,87 @@
   display: flex !important;
   flex: 0 0 auto !important;
   align-items: center !important;
-  gap: 2px !important;
+  gap: 6px !important;
   -moz-window-dragging: no-drag;
 }
 
+/*
+ * Use the active Zen toolbar palette rather than fixed light/dark colors.
+ * Circular controls and simple line icons follow the GNOME/Adwaita
+ * window-control visual language while remaining theme-aware.
+ */
 :root[taskbartab] .zen-pwa-window-button {
   display: flex !important;
   align-items: center !important;
   justify-content: center !important;
-  width: 34px !important;
-  min-width: 34px !important;
-  height: 28px !important;
-  min-height: 28px !important;
+  width: 26px !important;
+  min-width: 26px !important;
+  height: 26px !important;
+  min-height: 26px !important;
   margin: 0 !important;
   padding: 0 !important;
-  border: 0 !important;
-  border-radius: 6px !important;
-  color: inherit !important;
+  border: 1px solid transparent !important;
+  border-radius: 50% !important;
+  color: var(--toolbar-color, currentColor) !important;
   background: transparent !important;
-  font: 16px/1 system-ui, sans-serif !important;
+  appearance: none !important;
+  -moz-appearance: none !important;
   -moz-window-dragging: no-drag;
+  transition:
+    background-color 100ms ease,
+    border-color 100ms ease,
+    color 100ms ease !important;
+}
+
+:root[taskbartab] .zen-pwa-window-button-icon {
+  display: block !important;
+  width: 12px !important;
+  height: 12px !important;
+  min-width: 12px !important;
+  min-height: 12px !important;
+  background-color: currentColor !important;
+  -moz-context-properties: fill, stroke;
+  pointer-events: none !important;
+}
+
+:root[taskbartab] #zen-pwa-minimize .zen-pwa-window-button-icon {
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3 8h10' fill='none' stroke='black' stroke-width='1.5' stroke-linecap='round'/%3E%3C/svg%3E") center / contain no-repeat !important;
+}
+
+:root[taskbartab] #zen-pwa-maximize .zen-pwa-window-button-icon {
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect x='3' y='3' width='10' height='10' rx='1' fill='none' stroke='black' stroke-width='1.4'/%3E%3C/svg%3E") center / contain no-repeat !important;
+}
+
+:root[taskbartab] #zen-pwa-maximize[data-window-state="maximized"] .zen-pwa-window-button-icon {
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M5 5V3.8A.8.8 0 0 1 5.8 3h6.4a.8.8 0 0 1 .8.8v6.4a.8.8 0 0 1-.8.8H11M4 5h6.2a.8.8 0 0 1 .8.8V12a.8.8 0 0 1-.8.8H4a.8.8 0 0 1-.8-.8V5.8A.8.8 0 0 1 4 5Z' fill='none' stroke='black' stroke-width='1.2' stroke-linejoin='round'/%3E%3C/svg%3E") center / contain no-repeat !important;
+}
+
+:root[taskbartab] #zen-pwa-close .zen-pwa-window-button-icon {
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='m4 4 8 8m0-8-8 8' fill='none' stroke='black' stroke-width='1.5' stroke-linecap='round'/%3E%3C/svg%3E") center / contain no-repeat !important;
 }
 
 :root[taskbartab] .zen-pwa-window-button:hover {
-  background: var(--toolbarbutton-hover-background, rgba(127, 127, 127, 0.18)) !important;
+  background: var(--toolbarbutton-hover-background, rgba(127, 127, 127, 0.16)) !important;
+  border-color: var(--toolbarbutton-hover-bordercolor, transparent) !important;
+}
+
+:root[taskbartab] .zen-pwa-window-button:active {
+  background: var(--toolbarbutton-active-background, rgba(127, 127, 127, 0.24)) !important;
 }
 
 :root[taskbartab] #zen-pwa-close:hover {
-  color: white !important;
-  background: #c42b1c !important;
+  color: var(--button-color, #fff) !important;
+  background: var(--zen-colors-red, #c42b1c) !important;
+  border-color: transparent !important;
 }
 
 :root[taskbartab] .zen-pwa-window-button:focus-visible {
   outline: 2px solid var(--focus-outline-color, currentColor) !important;
-  outline-offset: -2px !important;
+  outline-offset: 2px !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root[taskbartab] .zen-pwa-window-button {
+    transition: none !important;
+  }
 }

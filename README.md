@@ -10,12 +10,13 @@ A Sine mod that gives Zen Browser's Taskbar Tab windows a compact, app-style hea
 - Shows the current website's favicon and page title.
 - Provides minimize, maximize/restore, and close controls.
 - Makes the empty headerbar area draggable.
-- Uses Zen's toolbar theme variables so the surface follows the browser theme.
+- Uses Zen's active toolbar palette for theme-aware surfaces and controls.
+- Uses vector window-control icons with circular hover targets inspired by GNOME/Adwaita.
 - Keeps the headerbar compact and truncates long titles in narrow windows.
 - Hides the normal Zen browser toolbar and unused sidebar chrome only in Taskbar Tab windows.
 - Does not affect ordinary Zen browser windows.
 
-The headerbar is created by the mod's userChrome script. Its window buttons call the browser window's minimize, maximize/restore, and close methods; they are not website controls.
+The headerbar is created by the mod's userChrome script. Its window buttons call the browser window's minimize, maximize/restore, and close methods; they are not website controls. Their colors follow Zen's active toolbar theme, and the maximize icon tracks the actual maximized state. The controls use a GNOME/Adwaita-inspired visual style; they cannot read GNOME's custom `button-layout` GSettings value from the userChrome script, so their order remains minimize, maximize, close.
 
 ### Open in New Zen Window
 
@@ -87,7 +88,7 @@ If something is wrong, report your Zen version, Sine version, operating system, 
 
 ## Technical notes
 
-The stylesheet is scoped to `:root[taskbartab]`. It styles the custom `#zen-pwa-headerbar`. The script inserts that headerbar immediately before `#appcontent` on older layouts, or before `#zen-appcontent-navbar-wrapper` inside `#zen-appcontent-wrapper` on current Zen Taskbar Tab layouts. It creates the title/favicon area and native-window action buttons, updates the title and favicon on page changes, and removes its listeners and injected UI when the window unloads or the Taskbar Tab attribute is removed.
+The stylesheet is scoped to `:root[taskbartab]`. It styles the custom `#zen-pwa-headerbar`. The script inserts that headerbar immediately before `#appcontent` on older layouts, or before `#zen-appcontent-navbar-wrapper` inside `#zen-appcontent-wrapper` on current Zen Taskbar Tab layouts. It creates the title/favicon area and theme-aware native-window action buttons with state-sensitive vector icons, updates the title and favicon on page changes, and removes its listeners and injected UI when the window unloads or the Taskbar Tab attribute is removed.
 
 The same script adds one item to the Taskbar Tab page context menu. It waits for delayed browser startup and for the context-menu popup to exist, and removes its menu item and observers during cleanup.
 

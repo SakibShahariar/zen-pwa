@@ -93,9 +93,15 @@
     const button = document.createXULElement("toolbarbutton");
     button.id = id;
     button.className = "zen-pwa-window-button";
-    button.setAttribute("label", label);
     button.setAttribute("tooltiptext", tooltip);
     button.setAttribute("aria-label", tooltip);
+    button.setAttribute("type", "button");
+
+    const icon = document.createXULElement("image");
+    icon.className = "zen-pwa-window-button-icon";
+    icon.setAttribute("aria-hidden", "true");
+    button.append(icon);
+
     button.addEventListener("command", command);
     return button;
   }
@@ -103,7 +109,10 @@
   function updateWindowButtons() {
     if (!maximizeButton) return;
     const maximized = window.windowState === window.STATE_MAXIMIZED;
-    maximizeButton.setAttribute("label", maximized ? "❐" : "□");
+    maximizeButton.setAttribute(
+      "data-window-state",
+      maximized ? "maximized" : "normal"
+    );
     maximizeButton.setAttribute(
       "tooltiptext",
       maximized ? "Restore" : "Maximize"
@@ -231,13 +240,11 @@
 
     const minimizeButton = createWindowButton(
       "zen-pwa-minimize",
-      "−",
       "Minimize",
       () => window.minimize()
     );
     maximizeButton = createWindowButton(
       "zen-pwa-maximize",
-      "□",
       "Maximize",
       () => {
         if (window.windowState === window.STATE_MAXIMIZED) {
@@ -250,7 +257,6 @@
     );
     const closeButton = createWindowButton(
       "zen-pwa-close",
-      "×",
       "Close",
       () => window.close()
     );
