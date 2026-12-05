@@ -19,6 +19,7 @@
   let headerbar = null;
   let favicon = null;
   let titleLabel = null;
+  let initialAppTitle = null;
   let maximizeButton = null;
   let headerbarObserver = null;
   let popupObserver = null;
@@ -127,10 +128,16 @@
     if (!headerbar || !isTaskbarTab()) return;
 
     const browser = gBrowser?.selectedBrowser;
-    const title =
-      browser?.contentTitle ||
-      browser?.contentDocument?.title ||
-      "Web App";
+    // Keep the app's original title for this Taskbar Tab window.
+    // Page navigation may change document.title, but should not rename the app.
+    if (initialAppTitle === null) {
+      const firstTitle =
+        browser?.contentTitle ||
+        browser?.contentDocument?.title ||
+        "";
+      if (firstTitle.trim()) initialAppTitle = firstTitle;
+    }
+    const title = initialAppTitle || "Web App";
     const iconURL = browser?.mIconURL || "";
 
     titleLabel?.setAttribute("value", title);
