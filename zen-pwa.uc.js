@@ -89,7 +89,7 @@
     Services.obs.addObserver(observer, STARTUP_TOPIC);
   }
 
-  function createWindowButton(id, label, tooltip, command) {
+  function createWindowButton(id, tooltip, command) {
     const button = document.createXULElement("toolbarbutton");
     button.id = id;
     button.className = "zen-pwa-window-button";
