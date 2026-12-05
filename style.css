@@ -24,12 +24,12 @@
   max-height: 40px !important;
   box-sizing: border-box !important;
   align-items: center !important;
-  padding-inline: 8px 6px !important;
+  padding-inline: 18px 8px !important;
   gap: 8px !important;
   overflow: hidden !important;
-  color: var(--toolbar-color, -moz-DialogText) !important;
-  background: var(--toolbar-bgcolor, -moz-Dialog) !important;
-  border-bottom: 1px solid var(--chrome-content-separator-color, rgba(127, 127, 127, 0.22)) !important;
+  color: var(--toolbox-textcolor, var(--toolbar-color, -moz-DialogText)) !important;
+  background: var(--zen-main-browser-background-toolbar, var(--toolbar-bgcolor, -moz-Dialog)) !important;
+  border-bottom: 1px solid var(--zen-colors-border, var(--chrome-content-separator-color, rgba(127, 127, 127, 0.22))) !important;
   -moz-window-dragging: drag;
   user-select: none;
 }
@@ -54,7 +54,7 @@
   min-width: 0 !important;
   max-width: 100% !important;
   overflow: hidden !important;
-  color: inherit !important;
+  color: var(--toolbox-textcolor, var(--toolbar-color, -moz-DialogText)) !important;
   font: 500 13px/1.2 system-ui, sans-serif !important;
   text-overflow: ellipsis !important;
   white-space: nowrap !important;
@@ -85,7 +85,7 @@
   padding: 0 !important;
   border: 1px solid transparent !important;
   border-radius: 50% !important;
-  color: var(--toolbar-color, currentColor) !important;
+  color: var(--toolbox-textcolor, var(--toolbar-color, currentColor)) !important;
   background: transparent !important;
   appearance: none !important;
   -moz-appearance: none !important;
@@ -124,18 +124,18 @@
 }
 
 :root[taskbartab] .zen-pwa-window-button:hover {
-  background: var(--toolbarbutton-hover-background, rgba(127, 127, 127, 0.16)) !important;
-  border-color: var(--toolbarbutton-hover-bordercolor, transparent) !important;
+  background: var(--toolbarbutton-background-color-hover, var(--zen-toolbar-element-bg, rgba(127, 127, 127, 0.16))) !important;
+  border-color: var(--zen-colors-border, transparent) !important;
 }
 
 :root[taskbartab] .zen-pwa-window-button:active {
-  background: var(--toolbarbutton-active-background, rgba(127, 127, 127, 0.24)) !important;
+  background: var(--toolbarbutton-background-color-active, var(--zen-toolbar-element-bg-hover, rgba(127, 127, 127, 0.24))) !important;
 }
 
 :root[taskbartab] #zen-pwa-close:hover {
-  color: var(--button-color, #fff) !important;
-  background: var(--zen-colors-red, #c42b1c) !important;
-  border-color: transparent !important;
+  color: var(--toolbox-textcolor, var(--toolbar-color, currentColor)) !important;
+  background: var(--toolbarbutton-background-color-hover, var(--zen-toolbar-element-bg, rgba(127, 127, 127, 0.16))) !important;
+  border-color: var(--zen-colors-border, transparent) !important;
 }
 
 :root[taskbartab] .zen-pwa-window-button:focus-visible {
