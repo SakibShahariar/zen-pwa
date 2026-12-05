@@ -165,45 +165,6 @@
     updateWindowButtons();
   }
 
-  // Remove the bottom separator from website-level headers in Taskbar Tab pages.
-  // This runs in the privileged browser context so it also works on cross-origin pages.
-  const SITE_HEADER_STYLE_ID = "zen-pwa-site-header-cleanup";
-  const SITE_HEADER_CSS = `
-    :is(
-      body > header,
-      body > [role="banner"],
-      header[role="banner"],
-      [role="banner"],
-      #header,
-      #masthead,
-      #navbar,
-      .site-header,
-      .app-header,
-      .topbar,
-      .Header
-    ) {
-      border-bottom: 0 !important;
-      box-shadow: none !important;
-    }
-  `;
-
-  function applyWebsiteHeaderStyle(event) {
-    if (!isTaskbarTab()) return;
-    const doc = event?.target?.nodeType === Node.DOCUMENT_NODE
-      ? event.target
-      : gBrowser?.selectedBrowser?.contentDocument;
-    const pageRoot = doc?.documentElement;
-    if (!pageRoot || doc === document) return;
-
-    let style = doc.getElementById(SITE_HEADER_STYLE_ID);
-    if (!style) {
-      style = doc.createElement("style");
-      style.id = SITE_HEADER_STYLE_ID;
-      style.textContent = SITE_HEADER_CSS;
-      (doc.head || pageRoot).appendChild(style);
-    }
-  }
-
   function onPageShow() {
     updateHeaderbarDetails();
   }
