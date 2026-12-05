@@ -161,3 +161,14 @@
     transition: none !important;
   }
 }
+
+/* Keep the page chrome flush against the custom headerbar. */
+:root[taskbartab] #zen-pwa-headerbar {
+  margin: 0 !important;
+}
+
+:root[taskbartab] #zen-pwa-headerbar + #zen-appcontent-navbar-wrapper,
+:root[taskbartab] #zen-pwa-headerbar + #appcontent {
+  margin-block-start: 0 !important;
+  padding-block-start: 0 !important;
+}
