@@ -54,7 +54,7 @@
   min-width: 0 !important;
   max-width: 100% !important;
   overflow: hidden !important;
-  color: var(--toolbox-textcolor, var(--toolbar-color, -moz-DialogText)) !important;
+  color: var(--zen-primary-color, AccentColor) !important;
   font: 500 13px/1.2 system-ui, sans-serif !important;
   text-overflow: ellipsis !important;
   white-space: nowrap !important;

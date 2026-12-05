@@ -7,7 +7,7 @@ A Sine mod that gives Zen Browser's Taskbar Tab windows a compact, app-style hea
 ### Custom app headerbar
 
 - Adds a dedicated headerbar above the website content in Taskbar Tab windows.
-- Shows the current website's favicon and page title.
+- Shows the current website's favicon and page title, with the title text using Zen's active accent color.
 - Provides minimize, maximize/restore, and close controls.
 - Makes the empty headerbar area draggable.
 - Uses Zen's native theme text and toolbar-surface colors, with the active Zen accent color for window-control hover, pressed, and keyboard-focus states.
