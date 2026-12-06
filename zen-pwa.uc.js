@@ -35,6 +35,9 @@
   let sitePermissionsMenuItem = null;
   let downloadsMenuItem = null;
   let pwaStatusMenuItem = null;
+  let appNameMenuItem = null;
+  let appIconMenuItem = null;
+  let resetAppMenuItem = null;
   let pwaCheckToken = 0;
   let uninstallMenuItem = null;
   let copyToast = null;
@@ -534,10 +537,20 @@
     if (backMenuItem) backMenuItem.disabled = !browser?.canGoBack;
     if (forwardMenuItem) forwardMenuItem.disabled = !browser?.canGoForward;
 
-    // These actions only support web URLs, matching the page context menu.
+    // Keep unavailable actions visible, but make their disabled state clear.
     const hasWebURL = Boolean(currentWebURL());
     if (copyURLMenuItem) copyURLMenuItem.disabled = !hasWebURL;
     if (openWindowMenuItem) openWindowMenuItem.disabled = !hasWebURL;
+    if (sitePermissionsMenuItem) sitePermissionsMenuItem.disabled = !hasWebURL;
+    if (uninstallMenuItem) uninstallMenuItem.disabled = !findTaskbarLauncher();
+
+    const hasAppIdentity = Boolean(getAppIdentity());
+    if (hasAppIdentity && !appOverride) loadAppOverride();
+    if (appNameMenuItem) appNameMenuItem.disabled = !hasAppIdentity;
+    if (appIconMenuItem) appIconMenuItem.disabled = !hasAppIdentity;
+    if (resetAppMenuItem) {
+      resetAppMenuItem.disabled = !hasAppIdentity || !(appOverride?.name || appOverride?.icon);
+    }
   }
 
   function showCopyToast(message, isError = false) {
@@ -617,10 +630,10 @@
 
     const settingsPopup = document.createXULElement("menupopup");
     settingsPopup.id = "zen-pwa-settings-popup";
-    const renameAppMenuItem = createToolsMenuItem("App Name…", "app-name", customizeAppName);
-    const changeIconMenuItem = createToolsMenuItem("App Icon…", "app-icon", chooseAppIcon);
-    const resetAppMenuItem = createToolsMenuItem("Reset Customization", "app-reset", resetAppCustomization);
-    settingsPopup.append(renameAppMenuItem, changeIconMenuItem);
+    appNameMenuItem = createToolsMenuItem("App Name…", "app-name", customizeAppName);
+    appIconMenuItem = createToolsMenuItem("App Icon…", "app-icon", chooseAppIcon);
+    resetAppMenuItem = createToolsMenuItem("Reset Customization", "app-reset", resetAppCustomization);
+    settingsPopup.append(appNameMenuItem, appIconMenuItem);
     settingsPopup.appendChild(document.createXULElement("menuseparator"));
     settingsPopup.appendChild(resetAppMenuItem);
     settingsMenu.appendChild(settingsPopup);
@@ -889,6 +902,9 @@
     copyURLMenuItem = null;
     openWindowMenuItem = null;
     sitePermissionsMenuItem = null;
+    appNameMenuItem = null;
+    appIconMenuItem = null;
+    resetAppMenuItem = null;
     downloadsMenuItem = null;
     pwaStatusMenuItem = null;
     uninstallMenuItem = null;
