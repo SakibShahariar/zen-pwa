@@ -212,18 +212,25 @@
 }
 
 /* Icons for the Tools popup. Use CSS masks so they inherit the active theme. */
+/* Remove XUL's reserved native icon gutter; our icons are drawn with ::before. */
+:root[taskbartab] #zen-pwa-tools-popup .zen-pwa-tools-menuitem .menu-iconic-left {
+  display: none !important;
+}
+
 :root[taskbartab] #zen-pwa-tools-popup .zen-pwa-tools-menuitem {
-  display: flex !important;
-  align-items: center !important;
-  gap: 10px !important;
+  position: relative !important;
+  padding-inline-start: 30px !important;
 }
 
 :root[taskbartab] #zen-pwa-tools-popup .zen-pwa-tools-menuitem::before {
   content: "" !important;
-  display: inline-block !important;
-  flex: 0 0 16px !important;
+  position: absolute !important;
+  inset-inline-start: 8px !important;
+  top: 50% !important;
+  display: block !important;
   width: 16px !important;
   height: 16px !important;
+  transform: translateY(-50%) !important;
   background: currentColor !important;
   opacity: 0.82 !important;
   mask-position: center !important;
