@@ -352,7 +352,7 @@
         else value += character;
       } else if (character === '"' || character === "'") {
         quote = character;
-      } else if (/\\s/.test(character)) {
+      } else if (character === " " || character === "\t") {
         if (value) args.push(value);
         value = "";
       } else {
