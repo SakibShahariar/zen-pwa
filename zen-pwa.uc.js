@@ -613,20 +613,47 @@
     settingsPopup.appendChild(resetAppMenuItem);
     settingsMenu.appendChild(settingsPopup);
 
-    toolsPopup.append(backMenuItem, forwardMenuItem, reloadMenuItem);
-    toolsPopup.appendChild(document.createXULElement("menuseparator"));
-    toolsPopup.append(copyURLMenuItem, openWindowMenuItem);
-    toolsPopup.appendChild(document.createXULElement("menuseparator"));
+    // Helium-inspired app identity header: make the menu feel like an
+    // app menu, not a narrow list of browser commands.
+    const appInfo = document.createXULElement("hbox");
+    appInfo.className = "zen-pwa-app-info";
+    appInfo.setAttribute("align", "center");
+    appInfo.setAttribute("role", "group");
+    appInfo.setAttribute("aria-label", "Web app information");
+
+    const appInfoIcon = document.createXULElement("image");
+    appInfoIcon.className = "zen-pwa-app-info-icon";
+    appInfoIcon.setAttribute("aria-hidden", "true");
+    const appInfoText = document.createXULElement("vbox");
+    appInfoText.className = "zen-pwa-app-info-text";
+    appInfoText.setAttribute("flex", "1");
+    const appInfoTitle = document.createXULElement("label");
+    appInfoTitle.className = "zen-pwa-app-info-title";
+    appInfoTitle.setAttribute("value", initialAppTitle || "Web App");
+    const appInfoHost = document.createXULElement("label");
+    appInfoHost.className = "zen-pwa-app-info-host";
+    appInfoHost.setAttribute("value", gBrowser?.selectedBrowser?.currentURI?.host || "");
+    appInfoText.append(appInfoTitle, appInfoHost);
+    appInfo.append(appInfoIcon, appInfoText);
+
     sitePermissionsMenuItem = createToolsMenuItem("Site Permissions…", "permissions", openSitePermissions);
     downloadsMenuItem = createToolsMenuItem("Downloads", "downloads", openDownloads);
     pwaStatusMenuItem = createToolsMenuItem("Check PWA Manifest", "pwa-status", updatePWAStatus);
     pwaStatusMenuItem.disabled = false;
     pwaStatusMenuItem.setAttribute("tooltiptext", "Check this website's Web App Manifest");
-    toolsPopup.append(sitePermissionsMenuItem, downloadsMenuItem, pwaStatusMenuItem);
-    toolsPopup.appendChild(document.createXULElement("menuseparator"));
     uninstallMenuItem = createToolsMenuItem("Uninstall Web App…", "uninstall", uninstallWebApp);
     uninstallMenuItem.disabled = !findTaskbarLauncher();
+
+    toolsPopup.appendChild(appInfo);
+    toolsPopup.appendChild(document.createXULElement("menuseparator"));
+    toolsPopup.append(backMenuItem, forwardMenuItem, reloadMenuItem);
+    toolsPopup.appendChild(document.createXULElement("menuseparator"));
+    toolsPopup.append(copyURLMenuItem, openWindowMenuItem);
+    toolsPopup.appendChild(document.createXULElement("menuseparator"));
+    toolsPopup.append(sitePermissionsMenuItem);
     toolsPopup.appendChild(uninstallMenuItem);
+    toolsPopup.appendChild(document.createXULElement("menuseparator"));
+    toolsPopup.append(downloadsMenuItem, pwaStatusMenuItem);
     toolsPopup.appendChild(document.createXULElement("menuseparator"));
     toolsPopup.appendChild(settingsMenu);
     toolsPopup.addEventListener("popupshowing", updateToolsMenu);
