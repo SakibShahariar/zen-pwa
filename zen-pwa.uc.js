@@ -317,7 +317,8 @@
   function findTaskbarLauncher() {
     const appId = root.getAttribute("taskbartab");
     if (!appId || Services.appinfo.OS !== "Linux") return null;
-    const directory = OS.Path.join(OS.Constants.Path.homeDir, ".local", "share", "applications");
+    const home = Services.dirsvc.get("Home", Ci.nsIFile).path;
+    const directory = home + "/.local/share/applications";
     return { appId, directory };
   }
 
@@ -337,41 +338,14 @@
 
     try {
       const children = await IOUtils.getChildren(launcher.directory);
-      const marker = new RegExp("-taskbar-tab\\s+" + launcher.appId.replace(/[.*+?^${}()|[\\]\\\\]/g, "\\  function openSitePermissions() {
-    // Open Firefox/Zen's native identity panel, which owns the active site's
-    // permission controls and security information.
-    try {
-      if (typeof gIdentityHandler?.showPopup === "function") {
-        gIdentityHandler.showPopup();
-      } else if (typeof BrowserPageInfo === "function" && currentWebURL()) {
-        BrowserPageInfo(currentWebURL(), "permissions");
-      } else {
-        console.warn("Zen PWA: native site-permissions UI is unavailable in this Zen build");
-      }
-    } catch (error) {
-      console.error("Zen PWA: couldn't open native site permissions", error);
-    }
-  }
-
-  function openDownloads() {
-    try {
-      if (typeof BrowserDownloadsUI === "function") {
-        BrowserDownloadsUI();
-      } else if (typeof DownloadsPanel?.showPanel === "function") {
-        DownloadsPanel.showPanel();
-      } else {
-        console.warn("Zen PWA: native downloads UI is unavailable in this Zen build");
-      }
-    } catch (error) {
-      console.error("Zen PWA: couldn't open native downloads", error);
-    }
-  }
-") + "(?:\\s|$)");
+      const marker = "-taskbar-tab " + launcher.appId;
       const matches = [];
       for (const path of children) {
         if (!path.endsWith(".desktop")) continue;
         const content = await IOUtils.readUTF8(path);
-        if (marker.test(content)) matches.push(path);
+        if (content.split(/\\r?\\n/).some(line => line.includes(marker))) {
+          matches.push(path);
+        }
       }
       if (!matches.length) {
         showCopyToast("Web app launcher not found", true);
