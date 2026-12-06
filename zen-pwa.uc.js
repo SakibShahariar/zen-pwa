@@ -643,17 +643,6 @@
     toolsPopup.append(downloadsMenuItem, pwaStatusMenuItem);
     toolsPopup.appendChild(document.createXULElement("menuseparator"));
     toolsPopup.appendChild(settingsMenu);
-    toolsPopup.appendChild(document.createXULElement("menuseparator"));
-    toolsPopup.append(backMenuItem, forwardMenuItem, reloadMenuItem);
-    toolsPopup.appendChild(document.createXULElement("menuseparator"));
-    toolsPopup.append(copyURLMenuItem, openWindowMenuItem);
-    toolsPopup.appendChild(document.createXULElement("menuseparator"));
-    toolsPopup.append(sitePermissionsMenuItem);
-    toolsPopup.appendChild(uninstallMenuItem);
-    toolsPopup.appendChild(document.createXULElement("menuseparator"));
-    toolsPopup.append(downloadsMenuItem, pwaStatusMenuItem);
-    toolsPopup.appendChild(document.createXULElement("menuseparator"));
-    toolsPopup.appendChild(settingsMenu);
     toolsPopup.addEventListener("popupshowing", updateToolsMenu);
     button.append(toolsPopup);
     toolsButton = button;
