@@ -26,6 +26,14 @@ A Sine mod that gives Zen Browser's Taskbar Tab windows a compact, app-style hea
 
 When a favicon exists, the script uses the favicon image as a CSS alpha mask and paints its visible silhouette with Zen's primary accent color. This preserves the shape of transparent favicons (including monochrome SVG logos such as GitHub's Octocat) while removing their original colors. Favicons with opaque backgrounds may produce a filled square or tile; a transparent favicon is needed for a clean logo-only silhouette. When no favicon exists, the script displays a CSS-masked symbolic window icon colored with Zen's primary accent. The headerbar is created by the mod's userChrome script. Its window buttons call the browser window's minimize, maximize/restore, and close methods; they are not website controls. Their icon masks receive Zen's active accent color directly through `--zen-primary-color` (falling back to the system `AccentColor`), avoiding inherited `currentColor` differences on XUL image elements. The icons therefore remain visibly accent-colored at rest, while hover, pressed, and keyboard-focus states use the same accent for their backgrounds and outlines without tinting the entire headerbar. The headerbar background and separator use Zen's browser-surface and border tokens. The controls use a GNOME/Adwaita-inspired visual style; they cannot read GNOME's custom `button-layout` GSettings value from the userChrome script, so their order remains minimize, maximize, close.
 
+### Custom app name and icon
+
+- Set a custom name for each Taskbar Tab app from the Tools menu.
+- Choose a local image file as the app icon; the website favicon remains the default when no custom icon is set.
+- Save customizations in the browser profile so they persist across restarts.
+- Identify apps by their initial HTTP(S) launch URL (origin and path), allowing different app paths on one site to keep separate identities.
+- Reset the custom name and icon to return to the website defaults.
+
 ### Open in New Zen Window
 
 - Adds **Open in New Zen Window** to Taskbar Tab page context menus.
@@ -64,7 +72,10 @@ Please test with at least one Taskbar Tab window and an ordinary Zen window open
 ### Headerbar
 
 - [ ] A headerbar appears above the website content in the Taskbar Tab window.
-- [ ] The current page title and accent-colored favicon silhouette appear and update after navigating.
+- [ ] Default page title and favicon appear when no customization exists.
+- [ ] Set a custom app name and verify it persists after navigation and restart.
+- [ ] Choose a custom icon and verify it replaces the favicon after restart.
+- [ ] Reset customization and verify the website defaults return.
 - [ ] The empty headerbar area can be used to drag the window.
 - [ ] Minimize works.
 - [ ] Maximize and restore both work.

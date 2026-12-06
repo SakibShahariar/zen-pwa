@@ -11,6 +11,7 @@
   const MENU_LABEL = "Open in New Zen Window";
   const HEADERBAR_ID = "zen-pwa-headerbar";
   const STARTUP_TOPIC = "browser-delayed-startup-finished";
+  const APP_OVERRIDES_PREF = "userChrome.zenPwa.appOverrides";
   const root = document.documentElement;
 
   let contextMenu = null;
@@ -20,6 +21,8 @@
   let favicon = null;
   let titleLabel = null;
   let initialAppTitle = null;
+  let appIdentity = null;
+  let appOverride = null;
   let maximizeButton = null;
   let toolsButton = null;
   let toolsPopup = null;
@@ -54,6 +57,75 @@
     if (!uri || !["http", "https"].includes(uri.scheme)) return null;
     return uri.spec;
   }
+  function getAppIdentity() {
+    if (appIdentity) return appIdentity;
+    const spec = gBrowser?.selectedBrowser?.currentURI?.spec;
+    if (!spec) return null;
+    try {
+      const url = new URL(spec);
+      if (!["http:", "https:"].includes(url.protocol)) return null;
+      url.search = "";
+      url.hash = "";
+      appIdentity = url.href.replace(/\/$/, "") || url.origin;
+      return appIdentity;
+    } catch { return null; }
+  }
+
+  function readAppOverrides() {
+    try {
+      const value = JSON.parse(Services.prefs.getStringPref(APP_OVERRIDES_PREF, "{}"));
+      return value && typeof value === "object" && !Array.isArray(value) ? value : {};
+    } catch { return {}; }
+  }
+
+  function loadAppOverride() {
+    const identity = getAppIdentity();
+    if (!identity) return;
+    const value = readAppOverrides()[identity];
+    appOverride = value && typeof value === "object" ? value : null;
+  }
+
+  function saveAppOverride(patch) {
+    const identity = getAppIdentity();
+    if (!identity) return false;
+    const overrides = readAppOverrides();
+    const next = { ...(overrides[identity] || {}), ...patch };
+    if (!next.name && !next.icon) delete overrides[identity];
+    else overrides[identity] = next;
+    try {
+      Services.prefs.setStringPref(APP_OVERRIDES_PREF, JSON.stringify(overrides));
+      appOverride = overrides[identity] || null;
+      updateHeaderbarDetails();
+      return true;
+    } catch (error) {
+      console.error("Zen PWA: failed to save app customization", error);
+      return false;
+    }
+  }
+
+  function customizeAppName() {
+    if (!getAppIdentity()) return;
+    const input = { value: appOverride?.name || initialAppTitle || "" };
+    if (!Services.prompt.prompt(window, "Custom App Name", "Choose the name shown in this app window:", input, null, {})) return;
+    saveAppOverride({ name: input.value.trim() || null });
+  }
+
+  function chooseAppIcon() {
+    if (!getAppIdentity()) return;
+    const picker = Cc["@mozilla.org/filepicker;1"].createInstance(Ci.nsIFilePicker);
+    picker.init(window, "Choose App Icon", Ci.nsIFilePicker.modeOpen);
+    picker.appendFilters(Ci.nsIFilePicker.filterImages);
+    picker.open(result => {
+      if (result !== Ci.nsIFilePicker.returnOK || !picker.file) return;
+      try { saveAppOverride({ icon: Services.io.newFileURI(picker.file).spec }); }
+      catch (error) { console.error("Zen PWA: failed to use selected app icon", error); }
+    });
+  }
+
+  function resetAppCustomization() {
+    if (getAppIdentity()) saveAppOverride({ name: null, icon: null });
+  }
+
 
   function findRegularWindow() {
     const windows = Services.wm.getEnumerator("navigator:browser");
@@ -234,10 +306,15 @@
       "open-window",
       openInRegularWindow
     );
+    const renameAppMenuItem = createToolsMenuItem("Set App Name…", "app-name", customizeAppName);
+    const changeIconMenuItem = createToolsMenuItem("Choose App Icon…", "app-icon", chooseAppIcon);
+    const resetAppMenuItem = createToolsMenuItem("Reset App Customization", "app-reset", resetAppCustomization);
 
     toolsPopup.append(backMenuItem, forwardMenuItem, reloadMenuItem);
     toolsPopup.appendChild(document.createXULElement("menuseparator"));
     toolsPopup.append(copyURLMenuItem, openWindowMenuItem);
+    toolsPopup.appendChild(document.createXULElement("menuseparator"));
+    toolsPopup.append(renameAppMenuItem, changeIconMenuItem, resetAppMenuItem);
     toolsPopup.addEventListener("popupshowing", updateToolsMenu);
     button.append(toolsPopup);
     toolsButton = button;
@@ -265,6 +342,7 @@
     if (!headerbar || !isTaskbarTab()) return;
 
     const browser = gBrowser?.selectedBrowser;
+    if (!appIdentity) loadAppOverride();
     // Keep the app's original title for this Taskbar Tab window.
     // Page navigation may change document.title, but should not rename the app.
     if (initialAppTitle === null) {
@@ -274,8 +352,8 @@
         "";
       if (firstTitle.trim()) initialAppTitle = firstTitle;
     }
-    const title = initialAppTitle || "Web App";
-    const iconURL = browser?.mIconURL || "";
+    const title = appOverride?.name || initialAppTitle || "Web App";
+    const iconURL = appOverride?.icon || browser?.mIconURL || "";
 
     titleLabel?.setAttribute("value", title);
     titleLabel?.setAttribute("tooltiptext", title);
@@ -428,6 +506,7 @@
     );
     gBrowser?.addTabsProgressListener(tabProgressListener);
 
+    loadAppOverride();
     updateHeaderbarDetails();
   }
 
