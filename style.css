@@ -257,3 +257,39 @@
 :root[taskbartab] #zen-pwa-tools-popup .zen-pwa-tools-menuitem-open-window::before {
   mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect x='1.8' y='3' width='9.5' height='9.5' rx='1.2' fill='none' stroke='black' stroke-width='1.4'/%3E%3Cpath d='M7 1.8h7.2V9M14 1.8 7.5 8.3' fill='none' stroke='black' stroke-width='1.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") !important;
 }
+
+
+/* Brief, non-blocking feedback for clipboard actions. */
+:root[taskbartab] .zen-pwa-toast {
+  position: fixed !important;
+  z-index: 2147483647 !important;
+  inset-inline-start: 50% !important;
+  bottom: 24px !important;
+  transform: translateX(-50%) !important;
+  display: flex !important;
+  align-items: center !important;
+  gap: 8px !important;
+  padding: 9px 14px !important;
+  border: 1px solid var(--zen-colors-border, var(--toolbarseparator-color, color-mix(in srgb, currentColor 16%, transparent))) !important;
+  border-radius: 999px !important;
+  color: var(--toolbar-color, -moz-DialogText) !important;
+  background: var(--zen-main-browser-background-toolbar, var(--toolbar-bgcolor, -moz-Dialog)) !important;
+  box-shadow: 0 4px 18px color-mix(in srgb, black 22%, transparent) !important;
+  pointer-events: none !important;
+}
+
+:root[taskbartab] .zen-pwa-toast-icon {
+  margin: 0 !important;
+  color: var(--zen-primary-color, AccentColor) !important;
+  font: 600 14px/1 system-ui, sans-serif !important;
+}
+
+:root[taskbartab] .zen-pwa-toast[data-error] .zen-pwa-toast-icon {
+  color: var(--red-2, #e05b5b) !important;
+}
+
+:root[taskbartab] .zen-pwa-toast-label {
+  margin: 0 !important;
+  color: inherit !important;
+  font: 500 12px/1.2 system-ui, sans-serif !important;
+}
