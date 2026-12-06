@@ -25,6 +25,7 @@
   let toolsPopup = null;
   let backMenuItem = null;
   let forwardMenuItem = null;
+  let reloadMenuItem = null;
   let copyURLMenuItem = null;
   let openWindowMenuItem = null;
   let copyToast = null;
@@ -33,6 +34,17 @@
   let popupObserver = null;
   let rootObserver = null;
   let destroyed = false;
+
+  const tabProgressListener = {
+    onStateChange(browser, webProgress, request, stateFlags) {
+      const flags = Ci.nsIWebProgressListener;
+      if (browser !== gBrowser?.selectedBrowser) return;
+      if (!(stateFlags & flags.STATE_IS_NETWORK)) return;
+      if (stateFlags & (flags.STATE_START | flags.STATE_STOP)) {
+        updateLoadingState();
+      }
+    },
+  };
 
   const newWindowObservers = new Set();
   const isTaskbarTab = () => root.hasAttribute("taskbartab");
@@ -123,6 +135,24 @@
     return item;
   }
 
+  function updateLoadingState() {
+    if (!headerbar || !isTaskbarTab()) return;
+    const loading = Boolean(gBrowser?.selectedBrowser?.webProgress?.isLoadingDocument);
+    headerbar.toggleAttribute("data-loading", loading);
+    if (reloadMenuItem) {
+      reloadMenuItem.setAttribute("label", loading ? "Stop" : "Reload");
+      reloadMenuItem.toggleAttribute("data-loading", loading);
+    }
+  }
+
+  function stopOrReload() {
+    if (gBrowser?.selectedBrowser?.webProgress?.isLoadingDocument) {
+      BrowserStop();
+    } else {
+      BrowserReload();
+    }
+  }
+
   function updateToolsMenu() {
     const browser = gBrowser?.selectedBrowser;
     if (backMenuItem) backMenuItem.disabled = !browser?.canGoBack;
@@ -197,7 +227,7 @@
     toolsPopup.id = "zen-pwa-tools-popup";
     backMenuItem = createToolsMenuItem("Back", "back", () => BrowserBack());
     forwardMenuItem = createToolsMenuItem("Forward", "forward", () => BrowserForward());
-    const reloadItem = createToolsMenuItem("Reload", "reload", () => BrowserReload());
+    reloadMenuItem = createToolsMenuItem("Reload", "reload", stopOrReload);
     copyURLMenuItem = createToolsMenuItem("Copy URL", "copy", copyCurrentURL);
     openWindowMenuItem = createToolsMenuItem(
       "Open in New Zen Window",
@@ -205,7 +235,7 @@
       openInRegularWindow
     );
 
-    toolsPopup.append(backMenuItem, forwardMenuItem, reloadItem);
+    toolsPopup.append(backMenuItem, forwardMenuItem, reloadMenuItem);
     toolsPopup.appendChild(document.createXULElement("menuseparator"));
     toolsPopup.append(copyURLMenuItem, openWindowMenuItem);
     toolsPopup.addEventListener("popupshowing", updateToolsMenu);
@@ -270,6 +300,7 @@
     }
 
     updateWindowButtons();
+    updateLoadingState();
   }
 
   function onPageShow() {
@@ -395,6 +426,7 @@
       "TabAttrModified",
       onTabAttributeModified
     );
+    gBrowser?.addTabsProgressListener(tabProgressListener);
 
     updateHeaderbarDetails();
   }
@@ -410,6 +442,7 @@
       "TabAttrModified",
       onTabAttributeModified
     );
+    gBrowser?.removeTabsProgressListener(tabProgressListener);
 
     copyToastTimer && window.clearTimeout(copyToastTimer);
     copyToastTimer = null;
@@ -427,6 +460,7 @@
     toolsPopup = null;
     backMenuItem = null;
     forwardMenuItem = null;
+    reloadMenuItem = null;
     copyURLMenuItem = null;
     openWindowMenuItem = null;
   }

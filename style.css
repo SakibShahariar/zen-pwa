@@ -18,6 +18,7 @@
 
 /* App headerbar */
 :root[taskbartab] #zen-pwa-headerbar {
+  position: relative !important;
   display: flex !important;
   flex: 0 0 40px !important;
   min-height: 40px !important;
@@ -292,4 +293,35 @@
   margin: 0 !important;
   color: inherit !important;
   font: 500 12px/1.2 system-ui, sans-serif !important;
+}
+
+
+/* Indeterminate page-load progress; the Tools action becomes Stop while active. */
+:root[taskbartab] #zen-pwa-headerbar[data-loading]::after {
+  content: "" !important;
+  position: absolute !important;
+  inset-inline-start: 0 !important;
+  bottom: 0 !important;
+  width: 28% !important;
+  height: 2px !important;
+  border-radius: 2px !important;
+  background: var(--zen-primary-color, AccentColor) !important;
+  animation: zen-pwa-loading-progress 1.15s ease-in-out infinite alternate !important;
+  pointer-events: none !important;
+}
+
+@keyframes zen-pwa-loading-progress {
+  from { transform: translateX(0); }
+  to { transform: translateX(255%); }
+}
+
+:root[taskbartab] #zen-pwa-tools-popup .zen-pwa-tools-menuitem-reload[data-loading]::before {
+  mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect x='3.5' y='3.5' width='9' height='9' rx='1.2' fill='black'/%3E%3C/svg%3E") !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root[taskbartab] #zen-pwa-headerbar[data-loading]::after {
+    animation: none !important;
+    width: 100% !important;
+  }
 }
