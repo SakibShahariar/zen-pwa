@@ -282,63 +282,52 @@
     return item;
   }
 
-  function openRegularWindowTab(url, onReady) {
-    let target = findRegularWindow();
-    if (!target && typeof OpenBrowserWindow === "function") target = OpenBrowserWindow();
-    if (!target) {
-      showCopyToast("Couldn't open a regular Zen window", true);
-      return;
-    }
-
-    const listener = {
-      onLocationChange(browser) {
-        if (browser !== target.gBrowser?.selectedBrowser) return;
-        if (browser.currentURI?.spec !== url) return;
-        target.gBrowser.removeTabsProgressListener(listener);
-        onReady?.(target);
-      },
-    };
-    target.gBrowser.addTabsProgressListener(listener);
-    target.openTrustedLinkIn(url, "tab");
-    target.focus();
-  }
-
-  function openSitePermissions() {
-    const url = currentWebURL();
-    if (!url) {
+  function openSitePermissions(event) {
+    const browser = gBrowser?.selectedBrowser;
+    if (!browser || !currentWebURL()) {
       showCopyToast("Site permissions require a web page", true);
       return;
     }
 
-    // Taskbar Tab windows hide the URL bar and its site panel. Open the same
-    // origin in a normal Zen window, then activate Firefox/Zen's own identity
-    // icon. Current Firefox builds expose this as _identityIconBox; older
-    // builds used the identity-box element.
-    openRegularWindowTab(url, target => {
-      const handler = target.gIdentityHandler;
-      const identityBox =
-        handler?._identityIconBox ||
-        target.document.getElementById("identity-icon-box") ||
-        target.document.getElementById("identity-box");
-      if (!identityBox) {
-        console.error("Zen PWA: identity icon element not found", {
-          handlerAvailable: Boolean(handler),
-          elementIds: ["identity-icon-box", "identity-box"],
-        });
-        showCopyToast("Couldn't find the site information control", true);
+    // Use the browser's native permission panel for the current Taskbar Tab.
+    // Do not open the site in a second, ordinary browser window.
+    const panel = window.gPermissionPanel;
+    if (panel && typeof panel.setAnchor === "function" &&
+        typeof panel.setBrowserOverride === "function" &&
+        typeof panel.openPopup === "function") {
+      try {
+        panel.setAnchor(headerbar || toolsButton);
+        panel.setBrowserOverride(browser);
+        panel.openPopup(event);
+        // The panel now targets the selected browser and the headerbar anchor
+        // was consumed synchronously by openPopup().
+        panel.setAnchor(null);
+        panel.clearBrowserOverride?.();
+        return;
+      } catch (error) {
+        panel.setAnchor(null);
+        panel.clearBrowserOverride?.();
+        console.error("Zen PWA: native site permission panel failed", error);
+        showCopyToast("Couldn't open site permissions", true);
         return;
       }
+    }
 
-      // Let the selected tab's identity state settle before opening the panel.
-      target.requestAnimationFrame(() => {
-        try {
-          identityBox.click();
-        } catch (error) {
-          console.error("Zen PWA: failed to open site permissions", error);
-          showCopyToast("Couldn't open site permissions", true);
-        }
-      });
-    });
+    // Older Zen/Firefox builds use the legacy identity popup. Keep this
+    // within the current window rather than silently opening another window.
+    const handler = window.gIdentityHandler;
+    if (handler?._identityPopup && handler?._identityIconBox) {
+      try {
+        handler._identityPopup.hidden = false;
+        handler._identityPopup.openPopup(headerbar || toolsButton, "after_start");
+        handler.setPopupMessages?.(handler._identityIconBox.className);
+        return;
+      } catch (error) {
+        console.error("Zen PWA: legacy site permission popup failed", error);
+      }
+    }
+
+    showCopyToast("Site permissions are unavailable in this Zen build", true);
   }
 
   function openDownloads() {
