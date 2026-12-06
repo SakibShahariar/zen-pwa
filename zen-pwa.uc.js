@@ -383,8 +383,8 @@
       for (const path of children) {
         if (!path.endsWith(".desktop")) continue;
         const content = await IOUtils.readUTF8(path);
-        const execLine = content.split(/\\r?\\n/)
-          .find(line => /^Exec\\s*=/.test(line));
+        const execLine = content.split("\\n")
+          .find(line => line.startsWith("Exec=") || line.startsWith("Exec ="));
         if (!execLine) continue;
         const args = desktopExecArguments(execLine.slice(execLine.indexOf("=") + 1));
         const taskbarIndex = args.indexOf("-taskbar-tab");
