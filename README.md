@@ -10,7 +10,7 @@ A Sine mod that gives Zen Browser's Taskbar Tab windows a compact, app-style hea
 - Shows the current website's favicon as a monochrome, Zen-accent-colored logo silhouette, alongside the page title.
 - Uses a Zen-style accent-colored fallback symbol only when a website has no favicon.
 - Provides minimize, maximize/restore, and close controls.
-- Adds a compact Tools menu with Back, Forward, Stop/Reload, Copy URL, and Open in New Zen Window actions.
+- Adds a Helium-inspired Tools menu with an app identity header, comfortable row heights, consistent icon alignment, and grouped Back, Forward, Stop/Reload, Copy URL, Open in New Zen Window, Site Permissions, Downloads, PWA check, uninstall, and settings actions.
 - Changes Reload to Stop while the current page is loading, then restores Reload when loading finishes.
 - Shows a subtle animated loading indicator along the bottom edge of the headerbar.
 - Shows a brief success or error toast after attempting to copy the current URL.
