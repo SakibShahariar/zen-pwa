@@ -336,15 +336,31 @@
   }
 
   function desktopExecArguments(execLine) {
-    const values = execLine.match(/"(?:\\.|[^"])*"|'(?:\\.|[^'])*'|\\S+/g) || [];
-    return values.map(value => {
-      const trimmed = value.trim();
-      if ((trimmed.startsWith('"') && trimmed.endsWith('"')) ||
-          (trimmed.startsWith("'") && trimmed.endsWith("'"))) {
-        return trimmed.slice(1, -1).replace(/\\\\(["'\\\\])/g, "$1");
+    const args = [];
+    let value = "";
+    let quote = null;
+    let escaped = false;
+
+    for (const character of execLine) {
+      if (escaped) {
+        value += character;
+        escaped = false;
+      } else if (character === "\\" && quote) {
+        escaped = true;
+      } else if (quote) {
+        if (character === quote) quote = null;
+        else value += character;
+      } else if (character === '"' || character === "'") {
+        quote = character;
+      } else if (/\\s/.test(character)) {
+        if (value) args.push(value);
+        value = "";
+      } else {
+        value += character;
       }
-      return trimmed;
-    });
+    }
+    if (value) args.push(value);
+    return args;
   }
 
   async function uninstallWebApp() {
