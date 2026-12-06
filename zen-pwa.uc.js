@@ -296,25 +296,33 @@
     }
 
     // Taskbar Tab windows hide the URL bar and its site panel. Open the same
-    // origin in a normal Zen window, then invoke the real identity-box control.
+    // origin in a normal Zen window, then activate Firefox/Zen's own identity
+    // icon. Current Firefox builds expose this as _identityIconBox; older
+    // builds used the identity-box element.
     openRegularWindowTab(url, target => {
-      try {
-        // Use the browser's identity handler directly; a synthetic click on
-        // the XUL box does not reliably open the popup in every Zen layout.
-        if (typeof target.gIdentityHandler?.showIdentityPopup === "function") {
-          target.gIdentityHandler.showIdentityPopup();
-          return;
-        }
-        const identityBox = target.document.getElementById("identity-box");
-        if (identityBox) {
-          identityBox.click();
-          return;
-        }
-        throw new Error("Identity popup API and identity-box are unavailable");
-      } catch (error) {
-        console.error("Zen PWA: failed to open site permissions", error);
-        showCopyToast("Couldn't open site permissions", true);
+      const handler = target.gIdentityHandler;
+      const identityBox =
+        handler?._identityIconBox ||
+        target.document.getElementById("identity-icon-box") ||
+        target.document.getElementById("identity-box");
+      if (!identityBox) {
+        console.error("Zen PWA: identity icon element not found", {
+          handlerAvailable: Boolean(handler),
+          elementIds: ["identity-icon-box", "identity-box"],
+        });
+        showCopyToast("Couldn't find the site information control", true);
+        return;
       }
+
+      // Let the selected tab's identity state settle before opening the panel.
+      target.requestAnimationFrame(() => {
+        try {
+          identityBox.click();
+        } catch (error) {
+          console.error("Zen PWA: failed to open site permissions", error);
+          showCopyToast("Couldn't open site permissions", true);
+        }
+      });
     });
   }
 
