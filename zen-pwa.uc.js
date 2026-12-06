@@ -21,6 +21,10 @@
   let titleLabel = null;
   let initialAppTitle = null;
   let maximizeButton = null;
+  let toolsButton = null;
+  let toolsPopup = null;
+  let backMenuItem = null;
+  let forwardMenuItem = null;
   let headerbarObserver = null;
   let popupObserver = null;
   let rootObserver = null;
@@ -104,6 +108,60 @@
     button.append(icon);
 
     button.addEventListener("command", command);
+    return button;
+  }
+
+  function createToolsMenuItem(label, command) {
+    const item = document.createXULElement("menuitem");
+    item.setAttribute("label", label);
+    item.addEventListener("command", command);
+    return item;
+  }
+
+  function updateToolsMenu() {
+    const browser = gBrowser?.selectedBrowser;
+    if (backMenuItem) backMenuItem.disabled = !browser?.canGoBack;
+    if (forwardMenuItem) forwardMenuItem.disabled = !browser?.canGoForward;
+  }
+
+  function copyCurrentURL() {
+    const url = currentWebURL();
+    if (!url) return;
+    Cc["@mozilla.org/widget/clipboardhelper;1"]
+      .getService(Ci.nsIClipboardHelper)
+      .copyString(url);
+  }
+
+  function createToolsButton() {
+    const button = document.createXULElement("toolbarbutton");
+    button.id = "zen-pwa-tools-button";
+    button.className = "zen-pwa-window-button zen-pwa-tools-button";
+    button.setAttribute("type", "menu");
+    button.setAttribute("tooltiptext", "Tools");
+    button.setAttribute("aria-label", "Tools");
+
+    const icon = document.createXULElement("image");
+    icon.className = "zen-pwa-window-button-icon";
+    icon.setAttribute("aria-hidden", "true");
+    button.append(icon);
+
+    toolsPopup = document.createXULElement("menupopup");
+    toolsPopup.id = "zen-pwa-tools-popup";
+    backMenuItem = createToolsMenuItem("Back", () => BrowserBack());
+    forwardMenuItem = createToolsMenuItem("Forward", () => BrowserForward());
+    const reloadItem = createToolsMenuItem("Reload", () => BrowserReload());
+    const copyItem = createToolsMenuItem("Copy URL", copyCurrentURL);
+    const openItem = createToolsMenuItem(
+      "Open in New Zen Window",
+      openInRegularWindow
+    );
+
+    toolsPopup.append(backMenuItem, forwardMenuItem, reloadItem);
+    toolsPopup.appendChild(document.createXULElement("menuseparator"));
+    toolsPopup.append(copyItem, openItem);
+    toolsPopup.addEventListener("popupshowing", updateToolsMenu);
+    button.append(toolsPopup);
+    toolsButton = button;
     return button;
   }
 
@@ -277,7 +335,7 @@
       () => window.close()
     );
 
-    controls.append(minimizeButton, maximizeButton, closeButton);
+    controls.append(createToolsButton(), minimizeButton, maximizeButton, closeButton);
     headerbar.append(titleArea, controls);
     insertionPoint.parent.insertBefore(headerbar, insertionPoint.before);
 
@@ -309,6 +367,12 @@
     favicon = null;
     titleLabel = null;
     maximizeButton = null;
+    toolsPopup?.removeEventListener("popupshowing", updateToolsMenu);
+    toolsButton?.remove();
+    toolsButton = null;
+    toolsPopup = null;
+    backMenuItem = null;
+    forwardMenuItem = null;
   }
 
   function updateMenuItem() {

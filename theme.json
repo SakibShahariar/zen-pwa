@@ -1,11 +1,11 @@
 {
   "id": "zen-pwa",
   "name": "Zen PWA",
-  "description": "Adds a Zen-theme-integrated app-style headerbar to Taskbar Tab windows and an action to open pages in a regular Zen window.",
+  "description": "Adds a Zen-theme-integrated app-style headerbar, compact navigation/tools menu, and an action to open pages in a regular Zen window.",
   "homepage": "https://github.com/SakibShahariar/zen-pwa",
   "readme": "https://raw.githubusercontent.com/SakibShahariar/zen-pwa/main/README.md",
   "author": "SakibShahariar",
-  "version": "0.5.15",
+  "version": "0.5.16",
   "updatedAt": "2026-12-06T03:58:00Z",
   "style": {
     "chrome": "style.css"
@@ -13,7 +13,7 @@
   "scripts": {
     "zen-pwa.uc.js": {
       "name": "Zen PWA Headerbar",
-      "description": "Adds a Zen-theme-integrated app-style headerbar with state-aware window controls and an action to open the current Taskbar Tab page in a regular Zen window.",
+      "description": "Adds a Zen-theme-integrated app-style headerbar, compact navigation/tools menu, state-aware window controls, and an action to open the current Taskbar Tab page in a regular Zen window.",
       "include": [
         "chrome://browser/content/browser.xhtml"
       ]
