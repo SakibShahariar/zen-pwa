@@ -25,6 +25,8 @@
   let toolsPopup = null;
   let backMenuItem = null;
   let forwardMenuItem = null;
+  let copyURLMenuItem = null;
+  let openWindowMenuItem = null;
   let headerbarObserver = null;
   let popupObserver = null;
   let rootObserver = null;
@@ -123,6 +125,11 @@
     const browser = gBrowser?.selectedBrowser;
     if (backMenuItem) backMenuItem.disabled = !browser?.canGoBack;
     if (forwardMenuItem) forwardMenuItem.disabled = !browser?.canGoForward;
+
+    // These actions only support web URLs, matching the page context menu.
+    const hasWebURL = Boolean(currentWebURL());
+    if (copyURLMenuItem) copyURLMenuItem.disabled = !hasWebURL;
+    if (openWindowMenuItem) openWindowMenuItem.disabled = !hasWebURL;
   }
 
   function copyCurrentURL() {
@@ -151,8 +158,8 @@
     backMenuItem = createToolsMenuItem("Back", "back", () => BrowserBack());
     forwardMenuItem = createToolsMenuItem("Forward", "forward", () => BrowserForward());
     const reloadItem = createToolsMenuItem("Reload", "reload", () => BrowserReload());
-    const copyItem = createToolsMenuItem("Copy URL", "copy", copyCurrentURL);
-    const openItem = createToolsMenuItem(
+    copyURLMenuItem = createToolsMenuItem("Copy URL", "copy", copyCurrentURL);
+    openWindowMenuItem = createToolsMenuItem(
       "Open in New Zen Window",
       "open-window",
       openInRegularWindow
@@ -160,7 +167,7 @@
 
     toolsPopup.append(backMenuItem, forwardMenuItem, reloadItem);
     toolsPopup.appendChild(document.createXULElement("menuseparator"));
-    toolsPopup.append(copyItem, openItem);
+    toolsPopup.append(copyURLMenuItem, openWindowMenuItem);
     toolsPopup.addEventListener("popupshowing", updateToolsMenu);
     button.append(toolsPopup);
     toolsButton = button;
@@ -375,6 +382,8 @@
     toolsPopup = null;
     backMenuItem = null;
     forwardMenuItem = null;
+    copyURLMenuItem = null;
+    openWindowMenuItem = null;
   }
 
   function updateMenuItem() {
