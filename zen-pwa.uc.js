@@ -111,8 +111,9 @@
     return button;
   }
 
-  function createToolsMenuItem(label, command) {
+  function createToolsMenuItem(label, iconName, command) {
     const item = document.createXULElement("menuitem");
+    item.className = `zen-pwa-tools-menuitem zen-pwa-tools-menuitem-${iconName}`;
     item.setAttribute("label", label);
     item.addEventListener("command", command);
     return item;
@@ -147,12 +148,13 @@
 
     toolsPopup = document.createXULElement("menupopup");
     toolsPopup.id = "zen-pwa-tools-popup";
-    backMenuItem = createToolsMenuItem("Back", () => BrowserBack());
-    forwardMenuItem = createToolsMenuItem("Forward", () => BrowserForward());
-    const reloadItem = createToolsMenuItem("Reload", () => BrowserReload());
-    const copyItem = createToolsMenuItem("Copy URL", copyCurrentURL);
+    backMenuItem = createToolsMenuItem("Back", "back", () => BrowserBack());
+    forwardMenuItem = createToolsMenuItem("Forward", "forward", () => BrowserForward());
+    const reloadItem = createToolsMenuItem("Reload", "reload", () => BrowserReload());
+    const copyItem = createToolsMenuItem("Copy URL", "copy", copyCurrentURL);
     const openItem = createToolsMenuItem(
       "Open in New Zen Window",
+      "open-window",
       openInRegularWindow
     );
 
