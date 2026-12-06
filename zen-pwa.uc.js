@@ -32,6 +32,10 @@
   let reloadMenuItem = null;
   let copyURLMenuItem = null;
   let openWindowMenuItem = null;
+  let sitePermissionsMenuItem = null;
+  let downloadsMenuItem = null;
+  let pwaStatusMenuItem = null;
+  let pwaCheckToken = 0;
   let copyToast = null;
   let copyToastTimer = null;
   let headerbarObserver = null;
@@ -262,6 +266,119 @@
     return item;
   }
 
+  function openSitePermissions() {
+    // Open Firefox/Zen's native identity panel, which owns the active site's
+    // permission controls and security information.
+    try {
+      if (typeof gIdentityHandler?.showPopup === "function") {
+        gIdentityHandler.showPopup();
+      } else if (typeof BrowserPageInfo === "function" && currentWebURL()) {
+        BrowserPageInfo(currentWebURL(), "permissions");
+      } else {
+        console.warn("Zen PWA: native site-permissions UI is unavailable in this Zen build");
+      }
+    } catch (error) {
+      console.error("Zen PWA: couldn't open native site permissions", error);
+    }
+  }
+
+  function openDownloads() {
+    try {
+      if (typeof BrowserDownloadsUI === "function") {
+        BrowserDownloadsUI();
+      } else if (typeof DownloadsPanel?.showPanel === "function") {
+        DownloadsPanel.showPanel();
+      } else {
+        console.warn("Zen PWA: native downloads UI is unavailable in this Zen build");
+      }
+    } catch (error) {
+      console.error("Zen PWA: couldn't open native downloads", error);
+    }
+  }
+
+  async function updatePWAStatus() {
+    const token = ++pwaCheckToken;
+    const browser = gBrowser?.selectedBrowser;
+    const doc = browser?.contentDocument;
+    if (!pwaStatusMenuItem) return;
+    pwaStatusMenuItem.setAttribute("label", "Checking web app manifest…");
+    pwaStatusMenuItem.disabled = true;
+    if (!doc || !["http:", "https:"].includes(doc.location?.protocol)) {
+      pwaStatusMenuItem.setAttribute("label", "PWA: not a web page");
+      return;
+    }
+
+    const manifestLink = doc.querySelector('link[rel~="manifest"][href]');
+    if (!manifestLink) {
+      pwaStatusMenuItem.setAttribute("label", "PWA: no manifest found");
+      return;
+    }
+
+    try {
+      const response = await doc.defaultView.fetch(manifestLink.href, {
+        credentials: "same-origin",
+        cache: "no-cache",
+      });
+      if (!response.ok) throw new Error(`Manifest request failed: ${response.status}`);
+      const manifest = await response.json();
+      if (token !== pwaCheckToken || browser !== gBrowser?.selectedBrowser) return;
+      const hasName = Boolean((manifest.name || manifest.short_name || "").trim());
+      const hasStartURL = typeof manifest.start_url === "string" && Boolean(manifest.start_url.trim());
+      const hasIcons = Array.isArray(manifest.icons) && manifest.icons.some(icon => icon?.src);
+      const display = ["standalone", "fullscreen", "minimal-ui", "window-controls-overlay"].includes(manifest.display);
+      const complete = hasName && hasStartURL && hasIcons && display;
+      pwaStatusMenuItem.setAttribute(
+        "label",
+        complete ? "PWA manifest detected" : "Manifest found · incomplete app metadata"
+      );
+      pwaStatusMenuItem.disabled = false;
+      pwaStatusMenuItem.setAttribute(
+        "tooltiptext",
+        complete
+          ? "A manifest with app name, start URL, icon, and app-style display mode was found. This does not guarantee installability."
+          : "A manifest exists, but one or more common app metadata fields are missing. This is informational, not an installability test."
+      );
+    } catch (error) {
+      if (token !== pwaCheckToken) return;
+      pwaStatusMenuItem.setAttribute("label", "PWA: manifest could not be read");
+      pwaStatusMenuItem.disabled = false;
+      pwaStatusMenuItem.setAttribute("tooltiptext", String(error));
+    }
+  }
+
+  function onTaskbarKeyDown(event) {
+    if (!isTaskbarTab() || event.defaultPrevented || event.isComposing) return;
+    const key = event.key.toLowerCase();
+    const command = event.ctrlKey || event.metaKey;
+    const browser = gBrowser?.selectedBrowser;
+    if (command && key === "l") {
+      event.preventDefault();
+      event.stopPropagation();
+      copyCurrentURL();
+    } else if (event.altKey && key === "arrowleft") {
+      if (browser?.canGoBack) {
+        event.preventDefault();
+        event.stopPropagation();
+        BrowserBack();
+      }
+    } else if (event.altKey && key === "arrowright") {
+      if (browser?.canGoForward) {
+        event.preventDefault();
+        event.stopPropagation();
+        BrowserForward();
+      }
+    } else if ((command && key === "r") || key === "f5") {
+      event.preventDefault();
+      event.stopPropagation();
+      if (command && event.shiftKey) BrowserReloadWithFlags(Ci.nsIWebNavigation.LOAD_FLAGS_BYPASS_CACHE);
+      else BrowserReload();
+    } else if (key === "escape" && browser?.webProgress?.isLoadingDocument) {
+      event.preventDefault();
+      event.stopPropagation();
+      BrowserStop();
+    }
+  }
+
   function updateLoadingState() {
     if (!headerbar || !isTaskbarTab()) return;
     const loading = Boolean(gBrowser?.selectedBrowser?.webProgress?.isLoadingDocument);
@@ -380,8 +497,15 @@
     toolsPopup.appendChild(document.createXULElement("menuseparator"));
     toolsPopup.append(copyURLMenuItem, openWindowMenuItem);
     toolsPopup.appendChild(document.createXULElement("menuseparator"));
+    sitePermissionsMenuItem = createToolsMenuItem("Site Permissions…", "permissions", openSitePermissions);
+    downloadsMenuItem = createToolsMenuItem("Downloads", "downloads", openDownloads);
+    pwaStatusMenuItem = createToolsMenuItem("Checking web app manifest…", "pwa-status", () => {});
+    pwaStatusMenuItem.disabled = true;
+    toolsPopup.append(sitePermissionsMenuItem, downloadsMenuItem, pwaStatusMenuItem);
+    toolsPopup.appendChild(document.createXULElement("menuseparator"));
     toolsPopup.appendChild(settingsMenu);
     toolsPopup.addEventListener("popupshowing", updateToolsMenu);
+    toolsPopup.addEventListener("popupshowing", updatePWAStatus);
     button.append(toolsPopup);
     toolsButton = button;
     return button;
@@ -565,6 +689,7 @@
     insertionPoint.parent.insertBefore(headerbar, insertionPoint.before);
 
     window.addEventListener("pageshow", onPageShow, true);
+    window.addEventListener("keydown", onTaskbarKeyDown, true);
     window.addEventListener("DOMTitleChanged", onTitleChanged, true);
     window.addEventListener("sizemodechange", updateWindowButtons);
     gBrowser?.tabContainer?.addEventListener(
@@ -583,6 +708,8 @@
     headerbarObserver = null;
 
     window.removeEventListener("pageshow", onPageShow, true);
+    window.removeEventListener("keydown", onTaskbarKeyDown, true);
+    pwaCheckToken++;
     window.removeEventListener("DOMTitleChanged", onTitleChanged, true);
     window.removeEventListener("sizemodechange", updateWindowButtons);
     gBrowser?.tabContainer?.removeEventListener(
@@ -603,6 +730,7 @@
     titleLabel = null;
     maximizeButton = null;
     toolsPopup?.removeEventListener("popupshowing", updateToolsMenu);
+    toolsPopup?.removeEventListener("popupshowing", updatePWAStatus);
     toolsButton?.remove();
     toolsButton = null;
     toolsPopup = null;
@@ -611,6 +739,9 @@
     reloadMenuItem = null;
     copyURLMenuItem = null;
     openWindowMenuItem = null;
+    sitePermissionsMenuItem = null;
+    downloadsMenuItem = null;
+    pwaStatusMenuItem = null;
   }
 
   function updateMenuItem() {

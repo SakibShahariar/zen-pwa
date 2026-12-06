@@ -16,6 +16,10 @@ A Sine mod that gives Zen Browser's Taskbar Tab windows a compact, app-style hea
 - Shows a brief success or error toast after attempting to copy the current URL.
 - Disables Back and Forward menu actions when the current page has no corresponding history entry.
 - Disables Copy URL and Open in New Zen Window on non-HTTP(S) pages, where those actions are unavailable.
+- Adds app-window keyboard shortcuts: Alt+Left/Right for history, Ctrl+R or F5 to reload, Ctrl+Shift+R for a cache-bypassing reload, Esc to stop a load, and Ctrl+L to copy the current URL.
+- Adds a Site Permissions shortcut to Zen/Firefox’s native site-information panel, keeping permission changes in the browser’s own UI.
+- Adds a Downloads shortcut to the native browser downloads manager; downloads continue to use Zen/Firefox’s normal download pipeline.
+- Checks the current page’s linked Web App Manifest and reports whether common PWA metadata is present. This is informational and does not claim that a site is installable.
 - Makes the empty headerbar area draggable.
 - Uses Zen's native theme text and toolbar-surface colors, with the active Zen accent color for window-control hover, pressed, and keyboard-focus states.
 - Adds comfortable spacing between the window edge and the favicon/title.
@@ -50,7 +54,7 @@ When a favicon exists, the script uses the favicon image as a CSS alpha mask and
 - The action remains visible but is disabled for pages that are not HTTP or HTTPS.
 - Ordinary Zen windows do not receive the custom menu item.
 
-The JavaScript features are part of the same mod. Disabling **Zen PWA** disables both the stylesheet and the headerbar/context-menu script.
+The manifest check is not a full installability test: browser-specific installability criteria, service-worker scope/registration, and platform support are not certified. The native Site Permissions shortcut may fall back to Firefox Page Info if the Zen identity panel API is unavailable. The JavaScript features are part of the same mod. Disabling **Zen PWA** disables both the stylesheet and the headerbar/context-menu script.
 
 ## Requirements
 
@@ -92,6 +96,12 @@ Please test with at least one Taskbar Tab window and an ordinary Zen window open
 - [ ] The headerbar remains usable at narrow window widths.
 - [ ] The Tools menu changes Reload to Stop while a page is loading; Stop cancels the load.
 - [ ] The headerbar shows a loading indicator during navigation and removes it when loading finishes.
+- [ ] Ctrl+L copies the current URL and shows the existing copy confirmation.
+- [ ] Alt+Left/Right navigate backward/forward.
+- [ ] Ctrl+R and F5 reload; Ctrl+Shift+R bypasses the cache; Esc stops an active load.
+- [ ] Site Permissions opens the browser-native site-information/permission UI.
+- [ ] Downloads opens the native download manager; downloads behave normally.
+- [ ] The PWA status distinguishes no manifest, a readable manifest with common metadata, incomplete metadata, and an unreadable manifest.
 - [ ] Ordinary Zen windows are unchanged.
 
 ### Context-menu action
