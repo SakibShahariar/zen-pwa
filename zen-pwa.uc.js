@@ -629,7 +629,7 @@
     appInfoText.setAttribute("flex", "1");
     const appInfoTitle = document.createXULElement("label");
     appInfoTitle.className = "zen-pwa-app-info-title";
-    appInfoTitle.setAttribute("value", initialAppTitle || "Web App");
+    appInfoTitle.setAttribute("value", initialAppTitle || gBrowser?.selectedBrowser?.contentTitle || gBrowser?.selectedBrowser?.contentDocument?.title || "Web App");
     const appInfoHost = document.createXULElement("label");
     appInfoHost.className = "zen-pwa-app-info-host";
     appInfoHost.setAttribute("value", gBrowser?.selectedBrowser?.currentURI?.host || "");
