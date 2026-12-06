@@ -481,6 +481,30 @@
     }
   }
 
+  function goBack() {
+    const navigation = gBrowser?.selectedBrowser?.webNavigation;
+    if (navigation?.canGoBack) navigation.goBack();
+  }
+
+  function goForward() {
+    const navigation = gBrowser?.selectedBrowser?.webNavigation;
+    if (navigation?.canGoForward) navigation.goForward();
+  }
+
+  function reloadPage(bypassCache = false) {
+    const navigation = gBrowser?.selectedBrowser?.webNavigation;
+    if (!navigation) return;
+    navigation.reload(
+      bypassCache
+        ? Ci.nsIWebNavigation.LOAD_FLAGS_BYPASS_CACHE
+        : Ci.nsIWebNavigation.LOAD_FLAGS_NONE
+    );
+  }
+
+  function stopLoading() {
+    gBrowser?.selectedBrowser?.webNavigation?.stop(Ci.nsIWebNavigation.STOP_ALL);
+  }
+
   function onTaskbarKeyDown(event) {
     if (!isTaskbarTab() || event.defaultPrevented || event.isComposing) return;
     const key = event.key.toLowerCase();
@@ -494,23 +518,22 @@
       if (browser?.canGoBack) {
         event.preventDefault();
         event.stopPropagation();
-        BrowserBack();
+        goBack();
       }
     } else if (event.altKey && key === "arrowright") {
       if (browser?.canGoForward) {
         event.preventDefault();
         event.stopPropagation();
-        BrowserForward();
+        goForward();
       }
     } else if ((command && key === "r") || key === "f5") {
       event.preventDefault();
       event.stopPropagation();
-      if (command && event.shiftKey) BrowserReloadWithFlags(Ci.nsIWebNavigation.LOAD_FLAGS_BYPASS_CACHE);
-      else BrowserReload();
+      reloadPage(command && event.shiftKey);
     } else if (key === "escape" && browser?.webProgress?.isLoadingDocument) {
       event.preventDefault();
       event.stopPropagation();
-      BrowserStop();
+      stopLoading();
     }
   }
 
@@ -526,16 +549,17 @@
 
   function stopOrReload() {
     if (gBrowser?.selectedBrowser?.webProgress?.isLoadingDocument) {
-      BrowserStop();
+      stopLoading();
     } else {
-      BrowserReload();
+      reloadPage();
     }
   }
 
   function updateToolsMenu() {
     const browser = gBrowser?.selectedBrowser;
-    if (backMenuItem) backMenuItem.disabled = !browser?.canGoBack;
-    if (forwardMenuItem) forwardMenuItem.disabled = !browser?.canGoForward;
+    const navigation = browser?.webNavigation;
+    if (backMenuItem) backMenuItem.disabled = !navigation?.canGoBack;
+    if (forwardMenuItem) forwardMenuItem.disabled = !navigation?.canGoForward;
 
     // Keep unavailable actions visible, but make their disabled state clear.
     const hasWebURL = Boolean(currentWebURL());
@@ -614,8 +638,8 @@
 
     toolsPopup = document.createXULElement("menupopup");
     toolsPopup.id = "zen-pwa-tools-popup";
-    backMenuItem = createToolsMenuItem("Back", "back", () => BrowserBack());
-    forwardMenuItem = createToolsMenuItem("Forward", "forward", () => BrowserForward());
+    backMenuItem = createToolsMenuItem("Back", "back", goBack);
+    forwardMenuItem = createToolsMenuItem("Forward", "forward", goForward);
     reloadMenuItem = createToolsMenuItem("Reload", "reload", stopOrReload);
     copyURLMenuItem = createToolsMenuItem("Copy URL", "copy", copyCurrentURL);
     openWindowMenuItem = createToolsMenuItem(
