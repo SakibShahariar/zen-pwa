@@ -282,17 +282,6 @@
     insertionPoint.parent.insertBefore(headerbar, insertionPoint.before);
 
     window.addEventListener("pageshow", onPageShow, true);
-    gBrowser?.selectedBrowser?.addEventListener(
-      "DOMContentLoaded",
-      applyWebsiteHeaderStyle,
-      true
-    );
-    gBrowser?.selectedBrowser?.addEventListener(
-      "pageshow",
-      applyWebsiteHeaderStyle,
-      true
-    );
-    applyWebsiteHeaderStyle();
     window.addEventListener("DOMTitleChanged", onTitleChanged, true);
     window.addEventListener("sizemodechange", updateWindowButtons);
     gBrowser?.tabContainer?.addEventListener(
@@ -308,16 +297,6 @@
     headerbarObserver = null;
 
     window.removeEventListener("pageshow", onPageShow, true);
-    gBrowser?.selectedBrowser?.removeEventListener(
-      "DOMContentLoaded",
-      applyWebsiteHeaderStyle,
-      true
-    );
-    gBrowser?.selectedBrowser?.removeEventListener(
-      "pageshow",
-      applyWebsiteHeaderStyle,
-      true
-    );
     window.removeEventListener("DOMTitleChanged", onTitleChanged, true);
     window.removeEventListener("sizemodechange", updateWindowButtons);
     gBrowser?.tabContainer?.removeEventListener(
