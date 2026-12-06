@@ -11,6 +11,7 @@ A Sine mod that gives Zen Browser's Taskbar Tab windows a compact, app-style hea
 - Uses a Zen-style accent-colored fallback symbol only when a website has no favicon.
 - Provides minimize, maximize/restore, and close controls.
 - Adds a compact Tools menu with Back, Forward, Reload, Copy URL, and Open in New Zen Window actions.
+- Shows a brief success or error toast after attempting to copy the current URL.
 - Disables Back and Forward menu actions when the current page has no corresponding history entry.
 - Disables Copy URL and Open in New Zen Window on non-HTTP(S) pages, where those actions are unavailable.
 - Makes the empty headerbar area draggable.
