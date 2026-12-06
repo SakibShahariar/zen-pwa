@@ -17,10 +17,10 @@ A Sine mod that gives Zen Browser's Taskbar Tab windows a compact, app-style hea
 - Disables Back and Forward menu actions when the current page has no corresponding history entry.
 - Disables Copy URL and Open in New Zen Window on non-HTTP(S) pages, where those actions are unavailable.
 - Adds app-window keyboard shortcuts: Alt+Left/Right for history, Ctrl+R or F5 to reload, Ctrl+Shift+R for a cache-bypassing reload, Esc to stop a load, and Ctrl+L to copy the current URL.
-- Opens the current site in a regular Zen window and clicks Zen’s native identity control to expose the site-information and permission panel (Taskbar Tab windows hide the normal URL-bar panel).
+- Opens the current site in a regular Zen window and opens Zen’s native identity popup through its identity handler to expose the site-information and permission panel (Taskbar Tab windows hide the normal URL-bar panel).
 - Opens the built-in `about:downloads` manager in a regular Zen window; downloads continue to use Zen/Firefox’s normal download pipeline.
-- Adds a Linux-only Uninstall Web App action that removes the matching `~/.local/share/applications/*.desktop` Taskbar Tab launcher and closes the app window. It deliberately preserves the browser profile, website data, and downloaded files.
-- Checks the current page’s linked Web App Manifest and reports whether common PWA metadata is present. This is informational and does not claim that a site is installable.
+- Adds a Linux-only Uninstall Web App action that removes the matching Taskbar Tab `.desktop` launcher by parsing its quoted `Exec` arguments (including `XDG_DATA_HOME` locations) and closes the app window. It deliberately preserves the browser profile, website data, and downloaded files.
+- Adds a clickable **Check PWA Manifest** action that checks the current page’s linked Web App Manifest and reports whether common PWA metadata is present. This is informational and does not claim that a site is installable.
 - Makes the empty headerbar area draggable.
 - Uses Zen's native theme text and toolbar-surface colors, with the active Zen accent color for window-control hover, pressed, and keyboard-focus states.
 - Adds comfortable spacing between the window edge and the favicon/title.
@@ -55,7 +55,7 @@ When a favicon exists, the script uses the favicon image as a CSS alpha mask and
 - The action remains visible but is disabled for pages that are not HTTP or HTTPS.
 - Ordinary Zen windows do not receive the custom menu item.
 
-The manifest check is not a full installability test: browser-specific installability criteria, service-worker scope/registration, and platform support are not certified. The native Site Permissions shortcut may fall back to Firefox Page Info if the Zen identity panel API is unavailable. The JavaScript features are part of the same mod. Disabling **Zen PWA** disables both the stylesheet and the headerbar/context-menu script.
+The PWA manifest check is not a full installability test: browser-specific installability criteria, service-worker scope/registration, and platform support are not certified. The native Site Permissions shortcut may fall back to Firefox Page Info if the Zen identity panel API is unavailable. The JavaScript features are part of the same mod. Disabling **Zen PWA** disables both the stylesheet and the headerbar/context-menu script.
 
 ## Requirements
 
