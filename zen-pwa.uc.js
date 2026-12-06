@@ -68,6 +68,18 @@
     if (!uri || !["http", "https"].includes(uri.scheme)) return null;
     return uri.spec;
   }
+
+  function currentWebHost() {
+    try {
+      const uri = gBrowser?.selectedBrowser?.currentURI;
+      if (!uri || !["http", "https"].includes(uri.scheme)) return "";
+      return uri.host || "";
+    } catch {
+      // Some internal/initial documents expose an nsIURI whose host getter
+      // throws NS_ERROR_FAILURE. The app header can safely omit the host.
+      return "";
+    }
+  }
   function getAppIdentity() {
     if (appIdentity) return appIdentity;
     const spec = gBrowser?.selectedBrowser?.currentURI?.spec;
@@ -620,7 +632,7 @@
     appInfo.disabled = true;
     appInfo.setAttribute(
       "label",
-      `${initialAppTitle || gBrowser?.selectedBrowser?.contentTitle || gBrowser?.selectedBrowser?.contentDocument?.title || "Web App"}  ·  ${gBrowser?.selectedBrowser?.currentURI?.host || ""}`
+      `${initialAppTitle || gBrowser?.selectedBrowser?.contentTitle || gBrowser?.selectedBrowser?.contentDocument?.title || "Web App"}  ·  ${currentWebHost()}`
     );
 
     sitePermissionsMenuItem = createToolsMenuItem("Site Permissions…", "permissions", openSitePermissions);
