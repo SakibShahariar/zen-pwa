@@ -23,6 +23,7 @@
   let initialAppTitle = null;
   let appIdentity = null;
   let appOverride = null;
+  let externalLinkDocument = null;
   let maximizeButton = null;
   let toolsButton = null;
   let toolsPopup = null;
@@ -45,6 +46,11 @@
       if (!(stateFlags & flags.STATE_IS_NETWORK)) return;
       if (stateFlags & (flags.STATE_START | flags.STATE_STOP)) {
         updateLoadingState();
+      }
+    },
+    onLocationChange(browser) {
+      if (browser === gBrowser?.selectedBrowser) {
+        installExternalLinkHandler();
       }
     },
   };
@@ -143,11 +149,8 @@
     return null;
   }
 
-  function openInRegularWindow() {
-    if (!isTaskbarTab()) return;
-
-    const url = currentWebURL();
-    if (!url) return;
+  function openURLInRegularWindow(url) {
+    if (!isTaskbarTab() || !url || !/^https?:/i.test(url)) return;
 
     const target = findRegularWindow();
     if (target) {
@@ -180,6 +183,58 @@
 
     newWindowObservers.add(observer);
     Services.obs.addObserver(observer, STARTUP_TOPIC);
+  }
+
+  function openInRegularWindow() {
+    openURLInRegularWindow(currentWebURL());
+  }
+
+  function handleExternalLinkClick(event) {
+    if (!isTaskbarTab() || event.defaultPrevented || event.button > 1) return;
+    if (event.button === 1 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) {
+      // Modified clicks explicitly request a separate browsing context.
+    } else if (event.button !== 0) {
+      return;
+    }
+
+    const path = event.composedPath?.() || [];
+    const anchor = path.find(node => node?.localName === "a" && node.href) ||
+      event.target?.closest?.("a[href]");
+    if (!anchor || anchor.hasAttribute("download")) return;
+
+    let destination;
+    let appOrigin;
+    try {
+      destination = new URL(anchor.href);
+      appOrigin = new URL(getAppIdentity() || gBrowser.selectedBrowser.currentURI.spec).origin;
+    } catch {
+      return;
+    }
+    if (!["http:", "https:"].includes(destination.protocol)) return;
+
+    const opensNewContext = anchor.target && anchor.target.toLowerCase() !== "_self";
+    const isExternal = destination.origin !== appOrigin;
+    if (!opensNewContext && !isExternal) return;
+
+    event.preventDefault();
+    event.stopPropagation();
+    event.stopImmediatePropagation();
+    openURLInRegularWindow(destination.href);
+  }
+
+  function installExternalLinkHandler() {
+    if (!isTaskbarTab()) return;
+    const browser = gBrowser?.selectedBrowser;
+    const doc = browser?.contentDocument;
+    if (!doc || doc === externalLinkDocument) return;
+    externalLinkDocument?.removeEventListener("click", handleExternalLinkClick, true);
+    externalLinkDocument = doc;
+    doc.addEventListener("click", handleExternalLinkClick, true);
+  }
+
+  function removeExternalLinkHandler() {
+    externalLinkDocument?.removeEventListener("click", handleExternalLinkClick, true);
+    externalLinkDocument = null;
   }
 
   function createWindowButton(id, tooltip, command) {
@@ -382,6 +437,7 @@
   }
 
   function onPageShow() {
+    installExternalLinkHandler();
     updateHeaderbarDetails();
   }
 
@@ -507,6 +563,7 @@
     gBrowser?.addTabsProgressListener(tabProgressListener);
 
     loadAppOverride();
+    installExternalLinkHandler();
     updateHeaderbarDetails();
   }
 
@@ -522,6 +579,7 @@
       onTabAttributeModified
     );
     gBrowser?.removeTabsProgressListener(tabProgressListener);
+    removeExternalLinkHandler();
 
     copyToastTimer && window.clearTimeout(copyToastTimer);
     copyToastTimer = null;

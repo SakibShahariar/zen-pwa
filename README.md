@@ -34,6 +34,13 @@ When a favicon exists, the script uses the favicon image as a CSS alpha mask and
 - Identify apps by their initial HTTP(S) launch URL (origin and path), allowing different app paths on one site to keep separate identities.
 - Reset the custom name and icon to return to the website defaults.
 
+### External link handling
+
+- Keeps ordinary same-origin links inside the Taskbar Tab app.
+- Opens links to a different HTTP(S) origin in a regular Zen window, reusing an existing regular window when available.
+- Routes links explicitly targeting a new browsing context (for example, `target="_blank"`) to a regular Zen window, even when they point to the same origin.
+- Leaves downloads and non-HTTP(S) protocols to the browser's normal handling.
+
 ### Open in New Zen Window
 
 - Adds **Open in New Zen Window** to Taskbar Tab page context menus.
@@ -93,6 +100,10 @@ Please test with at least one Taskbar Tab window and an ordinary Zen window open
 - [ ] With no regular Zen window open, choosing the action creates one and opens the page there.
 - [ ] The action is disabled on non-HTTP(S) pages.
 - [ ] Ordinary Zen windows do not receive the custom menu item.
+- [ ] Same-origin links stay inside the Taskbar Tab app.
+- [ ] External HTTP(S) links open in a regular Zen window.
+- [ ] `target="_blank"` links open in a regular Zen window.
+- [ ] Download links retain normal browser handling.
 - [ ] Multiple Taskbar Tab windows each get one menu item, without duplicates.
 
 If something is wrong, report your Zen version, Sine version, operating system, window layout, and a screenshot. The headerbar is injected into browser chrome and should be checked against the Zen build you use; this repository change has not been runtime-tested on every platform.
@@ -111,7 +122,7 @@ If something is wrong, report your Zen version, Sine version, operating system, 
 
 The stylesheet is scoped to `:root[taskbartab]`. It styles the custom `#zen-pwa-headerbar`. The script inserts that headerbar immediately before `#appcontent` on older layouts, or before `#zen-appcontent-navbar-wrapper` inside `#zen-appcontent-wrapper` on current Zen Taskbar Tab layouts. It creates the title/favicon area and theme-aware native-window action buttons with state-sensitive vector icons, updates the title and favicon on page changes, and removes its listeners and injected UI when the window unloads or the Taskbar Tab attribute is removed.
 
-The same script adds one item to the Taskbar Tab page context menu. It waits for delayed browser startup and for the context-menu popup to exist, and removes its menu item and observers during cleanup.
+The same script adds one item to the Taskbar Tab page context menu and intercepts external/new-context HTTP(S) link clicks in the Taskbar Tab document. It waits for delayed browser startup and for the context-menu popup to exist, and removes its menu item and observers during cleanup.
 
 ## License
 
