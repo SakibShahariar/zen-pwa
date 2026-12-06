@@ -298,12 +298,22 @@
     // Taskbar Tab windows hide the URL bar and its site panel. Open the same
     // origin in a normal Zen window, then invoke the real identity-box control.
     openRegularWindowTab(url, target => {
-      const identityBox = target.document.getElementById("identity-box");
-      if (identityBox) {
-        identityBox.click();
-      } else {
-        console.error("Zen PWA: Zen identity-box control was not found");
-        showCopyToast("Site panel is unavailable in this Zen build", true);
+      try {
+        // Use the browser's identity handler directly; a synthetic click on
+        // the XUL box does not reliably open the popup in every Zen layout.
+        if (typeof target.gIdentityHandler?.showIdentityPopup === "function") {
+          target.gIdentityHandler.showIdentityPopup();
+          return;
+        }
+        const identityBox = target.document.getElementById("identity-box");
+        if (identityBox) {
+          identityBox.click();
+          return;
+        }
+        throw new Error("Identity popup API and identity-box are unavailable");
+      } catch (error) {
+        console.error("Zen PWA: failed to open site permissions", error);
+        showCopyToast("Couldn't open site permissions", true);
       }
     });
   }
@@ -318,8 +328,23 @@
     const appId = root.getAttribute("taskbartab");
     if (!appId || Services.appinfo.OS !== "Linux") return null;
     const home = Services.dirsvc.get("Home", Ci.nsIFile).path;
-    const directory = home + "/.local/share/applications";
+    const dataHome = Services.env.exists("XDG_DATA_HOME")
+      ? Services.env.get("XDG_DATA_HOME")
+      : home + "/.local/share";
+    const directory = dataHome.replace(/\/$/, "") + "/applications";
     return { appId, directory };
+  }
+
+  function desktopExecArguments(execLine) {
+    const values = execLine.match(/"(?:\\.|[^"])*"|'(?:\\.|[^'])*'|\\S+/g) || [];
+    return values.map(value => {
+      const trimmed = value.trim();
+      if ((trimmed.startsWith('"') && trimmed.endsWith('"')) ||
+          (trimmed.startsWith("'") && trimmed.endsWith("'"))) {
+        return trimmed.slice(1, -1).replace(/\\\\(["'\\\\])/g, "$1");
+      }
+      return trimmed;
+    });
   }
 
   async function uninstallWebApp() {
@@ -338,12 +363,16 @@
 
     try {
       const children = await IOUtils.getChildren(launcher.directory);
-      const marker = "-taskbar-tab " + launcher.appId;
       const matches = [];
       for (const path of children) {
         if (!path.endsWith(".desktop")) continue;
         const content = await IOUtils.readUTF8(path);
-        if (content.split(/\\r?\\n/).some(line => line.includes(marker))) {
+        const execLine = content.split(/\\r?\\n/)
+          .find(line => /^Exec\\s*=/.test(line));
+        if (!execLine) continue;
+        const args = desktopExecArguments(execLine.slice(execLine.indexOf("=") + 1));
+        const taskbarIndex = args.indexOf("-taskbar-tab");
+        if (taskbarIndex >= 0 && args[taskbarIndex + 1] === launcher.appId) {
           matches.push(path);
         }
       }
@@ -365,16 +394,19 @@
     const browser = gBrowser?.selectedBrowser;
     const doc = browser?.contentDocument;
     if (!pwaStatusMenuItem) return;
-    pwaStatusMenuItem.setAttribute("label", "Checking web app manifest…");
+    pwaStatusMenuItem.setAttribute("label", "Checking PWA manifest…");
     pwaStatusMenuItem.disabled = true;
     if (!doc || !["http:", "https:"].includes(doc.location?.protocol)) {
       pwaStatusMenuItem.setAttribute("label", "PWA: not a web page");
+      pwaStatusMenuItem.disabled = false;
       return;
     }
 
     const manifestLink = doc.querySelector('link[rel~="manifest"][href]');
     if (!manifestLink) {
       pwaStatusMenuItem.setAttribute("label", "PWA: no manifest found");
+      pwaStatusMenuItem.disabled = false;
+      pwaStatusMenuItem.setAttribute("tooltiptext", "No linked Web App Manifest was found. Select to check again.");
       return;
     }
 
@@ -563,8 +595,9 @@
     toolsPopup.appendChild(document.createXULElement("menuseparator"));
     sitePermissionsMenuItem = createToolsMenuItem("Site Permissions…", "permissions", openSitePermissions);
     downloadsMenuItem = createToolsMenuItem("Downloads", "downloads", openDownloads);
-    pwaStatusMenuItem = createToolsMenuItem("Checking web app manifest…", "pwa-status", () => {});
-    pwaStatusMenuItem.disabled = true;
+    pwaStatusMenuItem = createToolsMenuItem("Check PWA Manifest", "pwa-status", updatePWAStatus);
+    pwaStatusMenuItem.disabled = false;
+    pwaStatusMenuItem.setAttribute("tooltiptext", "Check this website's Web App Manifest");
     toolsPopup.append(sitePermissionsMenuItem, downloadsMenuItem, pwaStatusMenuItem);
     toolsPopup.appendChild(document.createXULElement("menuseparator"));
     uninstallMenuItem = createToolsMenuItem("Uninstall Web App…", "uninstall", uninstallWebApp);
@@ -573,7 +606,6 @@
     toolsPopup.appendChild(document.createXULElement("menuseparator"));
     toolsPopup.appendChild(settingsMenu);
     toolsPopup.addEventListener("popupshowing", updateToolsMenu);
-    toolsPopup.addEventListener("popupshowing", updatePWAStatus);
     button.append(toolsPopup);
     toolsButton = button;
     return button;
@@ -798,7 +830,6 @@
     titleLabel = null;
     maximizeButton = null;
     toolsPopup?.removeEventListener("popupshowing", updateToolsMenu);
-    toolsPopup?.removeEventListener("popupshowing", updatePWAStatus);
     toolsButton?.remove();
     toolsButton = null;
     toolsPopup = null;
