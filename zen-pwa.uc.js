@@ -27,6 +27,8 @@
   let forwardMenuItem = null;
   let copyURLMenuItem = null;
   let openWindowMenuItem = null;
+  let copyToast = null;
+  let copyToastTimer = null;
   let headerbarObserver = null;
   let popupObserver = null;
   let rootObserver = null;
@@ -132,12 +134,50 @@
     if (openWindowMenuItem) openWindowMenuItem.disabled = !hasWebURL;
   }
 
+  function showCopyToast(message, isError = false) {
+    if (!headerbar || !isTaskbarTab()) return;
+
+    copyToastTimer && window.clearTimeout(copyToastTimer);
+    copyToast?.remove();
+
+    const toast = document.createXULElement("hbox");
+    toast.className = "zen-pwa-toast";
+    toast.setAttribute("role", "status");
+    toast.setAttribute("aria-live", "polite");
+    toast.toggleAttribute("data-error", isError);
+
+    const icon = document.createXULElement("label");
+    icon.className = "zen-pwa-toast-icon";
+    icon.setAttribute("value", isError ? "!" : "✓");
+
+    const label = document.createXULElement("label");
+    label.className = "zen-pwa-toast-label";
+    label.setAttribute("value", message);
+
+    toast.append(icon, label);
+    document.documentElement.appendChild(toast);
+    copyToast = toast;
+
+    copyToastTimer = window.setTimeout(() => {
+      toast.remove();
+      if (copyToast === toast) copyToast = null;
+      copyToastTimer = null;
+    }, 2200);
+  }
+
   function copyCurrentURL() {
     const url = currentWebURL();
     if (!url) return;
-    Cc["@mozilla.org/widget/clipboardhelper;1"]
-      .getService(Ci.nsIClipboardHelper)
-      .copyString(url);
+
+    try {
+      Cc["@mozilla.org/widget/clipboardhelper;1"]
+        .getService(Ci.nsIClipboardHelper)
+        .copyString(url);
+      showCopyToast("URL copied");
+    } catch (error) {
+      console.error("Zen PWA: failed to copy URL", error);
+      showCopyToast("Couldn't copy URL", true);
+    }
   }
 
   function createToolsButton() {
@@ -370,6 +410,11 @@
       "TabAttrModified",
       onTabAttributeModified
     );
+
+    copyToastTimer && window.clearTimeout(copyToastTimer);
+    copyToastTimer = null;
+    copyToast?.remove();
+    copyToast = null;
 
     headerbar?.remove();
     headerbar = null;
