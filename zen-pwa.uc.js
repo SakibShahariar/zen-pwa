@@ -361,15 +361,26 @@
       "open-window",
       openInRegularWindow
     );
-    const renameAppMenuItem = createToolsMenuItem("Set App Name…", "app-name", customizeAppName);
-    const changeIconMenuItem = createToolsMenuItem("Choose App Icon…", "app-icon", chooseAppIcon);
-    const resetAppMenuItem = createToolsMenuItem("Reset App Customization", "app-reset", resetAppCustomization);
+    const settingsMenu = document.createXULElement("menu");
+    settingsMenu.className = "zen-pwa-tools-menuitem zen-pwa-tools-menuitem-settings";
+    settingsMenu.setAttribute("label", "Settings");
+    settingsMenu.setAttribute("aria-label", "Settings");
+
+    const settingsPopup = document.createXULElement("menupopup");
+    settingsPopup.id = "zen-pwa-settings-popup";
+    const renameAppMenuItem = createToolsMenuItem("App Name…", "app-name", customizeAppName);
+    const changeIconMenuItem = createToolsMenuItem("App Icon…", "app-icon", chooseAppIcon);
+    const resetAppMenuItem = createToolsMenuItem("Reset Customization", "app-reset", resetAppCustomization);
+    settingsPopup.append(renameAppMenuItem, changeIconMenuItem);
+    settingsPopup.appendChild(document.createXULElement("menuseparator"));
+    settingsPopup.appendChild(resetAppMenuItem);
+    settingsMenu.appendChild(settingsPopup);
 
     toolsPopup.append(backMenuItem, forwardMenuItem, reloadMenuItem);
     toolsPopup.appendChild(document.createXULElement("menuseparator"));
     toolsPopup.append(copyURLMenuItem, openWindowMenuItem);
     toolsPopup.appendChild(document.createXULElement("menuseparator"));
-    toolsPopup.append(renameAppMenuItem, changeIconMenuItem, resetAppMenuItem);
+    toolsPopup.appendChild(settingsMenu);
     toolsPopup.addEventListener("popupshowing", updateToolsMenu);
     button.append(toolsPopup);
     toolsButton = button;

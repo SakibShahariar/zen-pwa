@@ -28,7 +28,7 @@ When a favicon exists, the script uses the favicon image as a CSS alpha mask and
 
 ### Custom app name and icon
 
-- Set a custom name for each Taskbar Tab app from the Tools menu.
+- Open Tools → Settings to customize each Taskbar Tab app's name and icon, or reset its customization.
 - Choose a local image file as the app icon; the website favicon remains the default when no custom icon is set.
 - Save customizations in the browser profile so they persist across restarts.
 - Identify apps by their initial HTTP(S) launch URL (origin and path), allowing different app paths on one site to keep separate identities.
@@ -80,6 +80,7 @@ Please test with at least one Taskbar Tab window and an ordinary Zen window open
 
 - [ ] A headerbar appears above the website content in the Taskbar Tab window.
 - [ ] Default page title and favicon appear when no customization exists.
+- [ ] Open Tools → Settings and verify the submenu and each action have distinct symbolic icons.
 - [ ] Set a custom app name and verify it persists after navigation and restart.
 - [ ] Choose a custom icon and verify it replaces the favicon after restart.
 - [ ] Reset customization and verify the website defaults return.
