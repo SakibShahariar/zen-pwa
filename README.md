@@ -17,7 +17,7 @@ A Sine mod that gives Zen Browser's Taskbar Tab windows a compact, app-style hea
 - Disables Back and Forward menu actions when the current page has no corresponding history entry.
 - Disables Copy URL and Open in New Zen Window on non-HTTP(S) pages, where those actions are unavailable.
 - Adds app-window keyboard shortcuts: Alt+Left/Right for history, Ctrl+R or F5 to reload, Ctrl+Shift+R for a cache-bypassing reload, Esc to stop a load, and Ctrl+L to copy the current URL.
-- Opens the current site in a regular Zen window and opens Zen’s native identity popup through its identity handler to expose the site-information and permission panel (Taskbar Tab windows hide the normal URL-bar panel).
+- Opens Zen’s native site-permissions panel directly from the Taskbar Tab headerbar, without opening the website in a separate regular Zen window. Uses the current Taskbar Tab browser so permission changes apply to the app’s actual site session.
 - Opens the built-in `about:downloads` manager in a regular Zen window; downloads continue to use Zen/Firefox’s normal download pipeline.
 - Adds a Linux-only Uninstall Web App action that removes the matching Taskbar Tab `.desktop` launcher by parsing its quoted `Exec` arguments (including `XDG_DATA_HOME` locations) and closes the app window. It deliberately preserves the browser profile, website data, and downloaded files.
 - Adds a clickable **Check PWA Manifest** action that checks the current page’s linked Web App Manifest and reports whether common PWA metadata is present. This is informational and does not claim that a site is installable.
