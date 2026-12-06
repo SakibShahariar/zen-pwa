@@ -1,19 +1,19 @@
 {
   "id": "zen-pwa",
   "name": "Zen PWA",
-  "description": "Adds a Zen-theme-integrated Taskbar Tab headerbar, keyboard shortcuts, native site tools, PWA manifest detection, and regular-window navigation.",
+  "description": "Adds a Zen-integrated Taskbar Tab headerbar, navigation shortcuts, native site tools, PWA manifest detection, and web-app launcher removal.",
   "homepage": "https://github.com/SakibShahariar/zen-pwa",
   "readme": "https://raw.githubusercontent.com/SakibShahariar/zen-pwa/main/README.md",
   "author": "SakibShahariar",
-  "version": "0.9.0",
-  "updatedAt": "2026-12-06T09:16:02Z",
+  "version": "0.10.0",
+  "updatedAt": "2026-12-06T09:24:42Z",
   "style": {
     "chrome": "style.css"
   },
   "scripts": {
     "zen-pwa.uc.js": {
       "name": "Zen PWA Headerbar",
-      "description": "Adds a Zen-theme-integrated headerbar, navigation shortcuts, native site permissions and downloads access, PWA manifest status, and regular-window navigation.",
+      "description": "Adds app-window navigation shortcuts, native site and downloads access, PWA manifest status, and a Linux web-app launcher uninstall action.",
       "include": [
         "chrome://browser/content/browser.xhtml"
       ]

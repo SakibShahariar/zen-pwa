@@ -36,6 +36,7 @@
   let downloadsMenuItem = null;
   let pwaStatusMenuItem = null;
   let pwaCheckToken = 0;
+  let uninstallMenuItem = null;
   let copyToast = null;
   let copyToastTimer = null;
   let headerbarObserver = null;
@@ -266,7 +267,77 @@
     return item;
   }
 
+  function openRegularWindowTab(url, onReady) {
+    let target = findRegularWindow();
+    if (!target && typeof OpenBrowserWindow === "function") target = OpenBrowserWindow();
+    if (!target) {
+      showCopyToast("Couldn't open a regular Zen window", true);
+      return;
+    }
+
+    const listener = {
+      onLocationChange(browser) {
+        if (browser !== target.gBrowser?.selectedBrowser) return;
+        if (browser.currentURI?.spec !== url) return;
+        target.gBrowser.removeTabsProgressListener(listener);
+        onReady?.(target);
+      },
+    };
+    target.gBrowser.addTabsProgressListener(listener);
+    target.openTrustedLinkIn(url, "tab");
+    target.focus();
+  }
+
   function openSitePermissions() {
+    const url = currentWebURL();
+    if (!url) {
+      showCopyToast("Site permissions require a web page", true);
+      return;
+    }
+
+    // Taskbar Tab windows hide the URL bar and its site panel. Open the same
+    // origin in a normal Zen window, then invoke the real identity-box control.
+    openRegularWindowTab(url, target => {
+      const identityBox = target.document.getElementById("identity-box");
+      if (identityBox) {
+        identityBox.click();
+      } else {
+        console.error("Zen PWA: Zen identity-box control was not found");
+        showCopyToast("Site panel is unavailable in this Zen build", true);
+      }
+    });
+  }
+
+  function openDownloads() {
+    // about:downloads is Firefox's built-in downloads interface and does not
+    // depend on the toolbar DownloadsPanel being present in Taskbar Tab windows.
+    openRegularWindowTab("about:downloads");
+  }
+
+  function findTaskbarLauncher() {
+    const appId = root.getAttribute("taskbartab");
+    if (!appId || Services.appinfo.OS !== "Linux") return null;
+    const directory = OS.Path.join(OS.Constants.Path.homeDir, ".local", "share", "applications");
+    return { appId, directory };
+  }
+
+  async function uninstallWebApp() {
+    const launcher = findTaskbarLauncher();
+    if (!launcher) {
+      showCopyToast("Launcher removal is supported on Linux only", true);
+      return;
+    }
+
+    const confirmed = Services.prompt.confirm(
+      window,
+      "Uninstall Web App",
+      "Remove this web app's desktop launcher? This closes the app window but keeps your browser profile, website data, and downloads."
+    );
+    if (!confirmed) return;
+
+    try {
+      const children = await IOUtils.getChildren(launcher.directory);
+      const marker = new RegExp("-taskbar-tab\\s+" + launcher.appId.replace(/[.*+?^${}()|[\\]\\\\]/g, "\\  function openSitePermissions() {
     // Open Firefox/Zen's native identity panel, which owns the active site's
     // permission controls and security information.
     try {
@@ -293,6 +364,25 @@
       }
     } catch (error) {
       console.error("Zen PWA: couldn't open native downloads", error);
+    }
+  }
+") + "(?:\\s|$)");
+      const matches = [];
+      for (const path of children) {
+        if (!path.endsWith(".desktop")) continue;
+        const content = await IOUtils.readUTF8(path);
+        if (marker.test(content)) matches.push(path);
+      }
+      if (!matches.length) {
+        showCopyToast("Web app launcher not found", true);
+        return;
+      }
+      for (const path of matches) await IOUtils.remove(path);
+      showCopyToast("Web app uninstalled");
+      window.setTimeout(() => window.close(), 700);
+    } catch (error) {
+      console.error("Zen PWA: failed to uninstall web app", error);
+      showCopyToast("Couldn't remove web app launcher", true);
     }
   }
 
@@ -502,6 +592,10 @@
     pwaStatusMenuItem = createToolsMenuItem("Checking web app manifest…", "pwa-status", () => {});
     pwaStatusMenuItem.disabled = true;
     toolsPopup.append(sitePermissionsMenuItem, downloadsMenuItem, pwaStatusMenuItem);
+    toolsPopup.appendChild(document.createXULElement("menuseparator"));
+    uninstallMenuItem = createToolsMenuItem("Uninstall Web App…", "uninstall", uninstallWebApp);
+    uninstallMenuItem.disabled = !findTaskbarLauncher();
+    toolsPopup.appendChild(uninstallMenuItem);
     toolsPopup.appendChild(document.createXULElement("menuseparator"));
     toolsPopup.appendChild(settingsMenu);
     toolsPopup.addEventListener("popupshowing", updateToolsMenu);
@@ -742,6 +836,7 @@
     sitePermissionsMenuItem = null;
     downloadsMenuItem = null;
     pwaStatusMenuItem = null;
+    uninstallMenuItem = null;
   }
 
   function updateMenuItem() {
