@@ -383,7 +383,7 @@
       for (const path of children) {
         if (!path.endsWith(".desktop")) continue;
         const content = await IOUtils.readUTF8(path);
-        const execLine = content.split("\\n")
+        const execLine = content.split(String.fromCharCode(10))
           .find(line => line.startsWith("Exec=") || line.startsWith("Exec ="));
         if (!execLine) continue;
         const args = desktopExecArguments(execLine.slice(execLine.indexOf("=") + 1));
