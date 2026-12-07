@@ -289,6 +289,12 @@
     button.setAttribute("tooltiptext", label);
     button.setAttribute("aria-label", label);
     button.setAttribute("type", "button");
+
+    const icon = document.createXULElement("image");
+    icon.className = "zen-pwa-navigation-icon";
+    icon.setAttribute("aria-hidden", "true");
+    button.append(icon);
+
     button.addEventListener("command", command);
     return button;
   }
