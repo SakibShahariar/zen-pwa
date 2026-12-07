@@ -531,7 +531,9 @@
     const loading = Boolean(gBrowser?.selectedBrowser?.webProgress?.isLoadingDocument);
     headerbar.toggleAttribute("data-loading", loading);
     if (reloadMenuItem) {
-      reloadMenuItem.setAttribute("label", loading ? "Stop" : "Reload");
+      const label = loading ? "Stop" : "Reload";
+      reloadMenuItem.setAttribute("tooltiptext", label);
+      reloadMenuItem.setAttribute("aria-label", label);
       reloadMenuItem.toggleAttribute("data-loading", loading);
     }
   }
@@ -630,6 +632,18 @@
     backMenuItem = createToolsMenuItem("Back", "back", goBack);
     forwardMenuItem = createToolsMenuItem("Forward", "forward", goForward);
     reloadMenuItem = createToolsMenuItem("Reload", "reload", stopOrReload);
+
+    // Navigation is a compact three-button toolbar rather than three
+    // full-width menu rows. Keep accessible names and hover tooltips.
+    for (const [item, label] of [
+      [backMenuItem, "Back"],
+      [forwardMenuItem, "Forward"],
+      [reloadMenuItem, "Reload"],
+    ]) {
+      item.setAttribute("label", "");
+      item.setAttribute("tooltiptext", label);
+      item.setAttribute("aria-label", label);
+    }
     copyURLMenuItem = createToolsMenuItem("Copy URL", "copy", copyCurrentURL);
     openWindowMenuItem = createToolsMenuItem(
       "Open in New Zen Window",
