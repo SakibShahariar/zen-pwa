@@ -1,61 +1,68 @@
 # Zen PWA
 
-A Sine mod that gives Zen Browser's Taskbar Tab windows a compact, app-style headerbar and adds a context-menu action to open the current page in a regular Zen window.
+A [Sine](https://github.com/CosmoCreeper/Sine) mod that turns Zen Browser's Taskbar Tab windows into compact, app-style web app windows: a custom headerbar instead of browser chrome, a Helium-inspired Tools menu, keyboard shortcuts, custom app names and icons, and smarter handling of external links. Ordinary Zen windows are unchanged.
 
 ## Features
 
-### Custom app headerbar
+### App-style headerbar
 
-- Adds a dedicated headerbar above the website content in Taskbar Tab windows.
-- Shows the current website's favicon as a monochrome, Zen-accent-colored logo silhouette, alongside the page title.
-- Uses a Zen-style accent-colored fallback symbol only when a website has no favicon.
-- Provides minimize, maximize/restore, and close controls.
-- Adds a Helium-inspired Tools menu with an app identity header, comfortable row heights, consistent icon alignment, and grouped Back, Forward, Stop/Reload, Copy URL, Open in Zen Window, Site Permissions, Downloads, PWA check, uninstall, and settings actions.
-- Changes Reload to Stop while the current page is loading, then restores Reload when loading finishes.
-- Shows a subtle animated loading indicator along the bottom edge of the headerbar.
-- Shows a brief success or error toast after attempting to copy the current URL.
-- Disables Back and Forward menu actions when the current page has no corresponding history entry.
-- Disables Copy URL and Open in Zen Window on non-HTTP(S) pages, where those actions are unavailable.
-- Adds app-window keyboard shortcuts: Alt+Left/Right for history, Ctrl+R or F5 to reload, Ctrl+Shift+R for a cache-bypassing reload, Esc to stop a load, and Ctrl+L to copy the current URL.
-- Opens Zen’s native site-permissions panel directly from the Taskbar Tab headerbar, without opening the website in a separate regular Zen window. Uses the current Taskbar Tab browser so permission changes apply to the app’s actual site session.
-- Opens the built-in `about:downloads` manager in a regular Zen window; downloads continue to use Zen/Firefox’s normal download pipeline.
-- Adds a Linux-only Uninstall action that removes the matching Taskbar Tab `.desktop` launcher by parsing its quoted `Exec` arguments (including `XDG_DATA_HOME` locations) and closes the app window. It deliberately preserves the browser profile, website data, and downloaded files.
-- Adds a clickable **Check Manifest** action that checks the current page’s linked Web App Manifest and reports whether common PWA metadata is present. This is informational and does not claim that a site is installable.
-- Makes the empty headerbar area draggable.
-- Uses Zen's native theme text and toolbar-surface colors, with the active Zen accent color for window-control hover, pressed, and keyboard-focus states.
-- Adds comfortable spacing between the window edge and the favicon/title.
-- Uses vector window-control icons with circular hover targets inspired by GNOME/Adwaita.
-- Keeps the headerbar compact and truncates long titles in narrow windows.
-- Hides the normal Zen browser toolbar and unused sidebar chrome only in Taskbar Tab windows.
-- Does not affect ordinary Zen browser windows.
+- Replaces the browser toolbar and unused sidebar chrome in Taskbar Tab windows with a slim 40px headerbar above the website content.
+- Shows the site's favicon as a monochrome silhouette painted with Zen's accent color (`--zen-primary-color`), next to the accent-colored page title. Transparent favicons (including monochrome SVG logos) render as clean logo silhouettes; favicons with opaque backgrounds may appear as a filled square or tile. With no favicon, an accent-colored symbolic fallback icon is shown instead.
+- Long titles truncate instead of pushing the window controls out of view, and the headerbar stays usable at narrow window widths.
+- The empty headerbar area is draggable. Minimize, maximize/restore, and close use circular GNOME/Adwaita-style vector buttons that call the browser window's native methods; their order is fixed because the script cannot read GNOME's `button-layout` setting.
+- An animated loading indicator runs along the bottom edge of the headerbar while a page loads.
+- Theme-aware throughout: Zen's toolbar surface and text tokens for the chrome, with the active accent color reserved for the title, icons, and hover/pressed/focus states.
 
-When a favicon exists, the script uses the favicon image as a CSS alpha mask and paints its visible silhouette with Zen's primary accent color. This preserves the shape of transparent favicons (including monochrome SVG logos such as GitHub's Octocat) while removing their original colors. Favicons with opaque backgrounds may produce a filled square or tile; a transparent favicon is needed for a clean logo-only silhouette. When no favicon exists, the script displays a CSS-masked symbolic window icon colored with Zen's primary accent. The headerbar is created by the mod's userChrome script. Its window buttons call the browser window's minimize, maximize/restore, and close methods; they are not website controls. Their icon masks receive Zen's active accent color directly through `--zen-primary-color` (falling back to the system `AccentColor`), avoiding inherited `currentColor` differences on XUL image elements. The icons therefore remain visibly accent-colored at rest, while hover, pressed, and keyboard-focus states use the same accent for their backgrounds and outlines without tinting the entire headerbar. The headerbar background and separator use Zen's browser-surface and border tokens. The controls use a GNOME/Adwaita-inspired visual style; they cannot read GNOME's custom `button-layout` GSettings value from the userChrome script, so their order remains minimize, maximize, close.
+### Tools menu
+
+A compact popup, styled after Helium's menu, with accent-colored icons and hover washes over neutral labels and separators:
+
+- **App info** header with the app icon and the site host right-aligned (informational, not an action).
+- **Back / Forward / Reload** navigation row. Reload becomes Stop while a page is loading; Back and Forward are disabled when there is no history entry.
+- **Copy URL** (shortcut hint shown at right) with a success or error toast; disabled on non-HTTP(S) pages.
+- **Open in Zen Window**; disabled on non-HTTP(S) pages.
+- **Site Permissions…** opens the native permissions panel for the current site inside the Taskbar Tab window — no separate regular window — using the app's actual site session. Older builds fall back to the legacy identity popup; if neither is available, a toast explains instead.
+- **Downloads** opens `about:downloads` in a regular Zen window; downloads keep using Zen/Firefox's normal pipeline.
+- **Check Manifest** reports the linked Web App Manifest result in place: `Manifest: detected`, `Manifest: incomplete` (the tooltip lists which fields are missing — app name, start URL, icons, display mode), `Manifest: not found`, `Manifest: not a web page`, or `Manifest: unreadable`. This is informational and does not claim a site is installable.
+- **Uninstall {app}…** (Linux only) is labeled with the app's short name — the custom name if one is set, otherwise the first segment of the initial page title (for example, `kisskh | Asian TV` becomes “Uninstall kisskh…”). Confirming removes only the matching Taskbar Tab `.desktop` launcher (parsed from quoted `Exec` arguments, including `XDG_DATA_HOME` locations), then closes the app window. The browser profile, website data, and downloads are preserved.
+- **Settings** submenu with **App Name…**, **App Icon…**, and **Reset App**.
+
+Unavailable actions stay visible but dimmed rather than disappearing.
+
+### Keyboard shortcuts
+
+Active only in Taskbar Tab windows:
+
+| Shortcut | Action |
+|---|---|
+| <kbd>Ctrl</kbd>/<kbd>⌘</kbd>+<kbd>L</kbd> | Copy the current URL (with toast feedback) |
+| <kbd>Alt</kbd>+<kbd>←</kbd> / <kbd>Alt</kbd>+<kbd>→</kbd> | Back / forward, when history is available |
+| <kbd>Ctrl</kbd>/<kbd>⌘</kbd>+<kbd>R</kbd> or <kbd>F5</kbd> | Reload |
+| <kbd>Ctrl</kbd>/<kbd>⌘</kbd>+<kbd>Shift</kbd>+<kbd>R</kbd> | Reload bypassing the cache |
+| <kbd>Esc</kbd> | Stop an active load |
 
 ### Custom app name and icon
 
-- Open Tools → Settings to customize each Taskbar Tab app's name and icon, or reset its customization.
+- Open Tools → Settings to customize each Taskbar Tab app's name and icon.
 - Choose a local image file as the app icon; the website favicon remains the default when no custom icon is set.
-- Save customizations in the browser profile so they persist across restarts.
-- Identify apps by their initial HTTP(S) launch URL (origin and path), allowing different app paths on one site to keep separate identities.
-- Reset the custom name and icon to return to the website defaults.
+- Customizations are saved in the browser profile and persist across restarts.
+- Apps are identified by their initial HTTP(S) launch URL (origin and path), so different app paths on one site keep separate identities.
+- Reset App returns to the website defaults.
 
-### External link handling
+### External links
 
-- Keeps ordinary same-origin links inside the Taskbar Tab app.
-- Opens links to a different HTTP(S) origin in a regular Zen window, reusing an existing regular window when available.
-- Routes links explicitly targeting a new browsing context (for example, `target="_blank"`) to a regular Zen window, even when they point to the same origin.
-- Leaves downloads and non-HTTP(S) protocols to the browser's normal handling.
+- Ordinary same-origin links stay inside the Taskbar Tab app.
+- Links to a different HTTP(S) origin open in a regular Zen window, reusing an existing regular window when available.
+- Links explicitly targeting a new browsing context (for example, `target="_blank"`) open in a regular Zen window, even on the same origin.
+- Downloads and non-HTTP(S) protocols keep the browser's normal handling.
 
-### Open in Zen Window
+### Open in Zen Window (page context menu)
 
 - Adds **Open in Zen Window** to Taskbar Tab page context menus.
 - Opens the current HTTP or HTTPS page in a regular Zen window, in a new tab.
-- Reuses an already-open regular Zen window when one exists.
-- Creates a regular Zen window first when the Taskbar Tab is the only browser window.
+- Reuses an already-open regular Zen window when one exists, and creates one first when the Taskbar Tab is the only browser window.
 - The action remains visible but is disabled for pages that are not HTTP or HTTPS.
 - Ordinary Zen windows do not receive the custom menu item.
-
-The PWA manifest check is not a full installability test: browser-specific installability criteria, service-worker scope/registration, and platform support are not certified. The native Site Permissions shortcut may fall back to Firefox Page Info if the Zen identity panel API is unavailable. The JavaScript features are part of the same mod. Disabling **Zen PWA** disables both the stylesheet and the headerbar/context-menu script.
 
 ## Requirements
 
@@ -81,32 +88,30 @@ The root manifest registers both the stylesheet and the JavaScript headerbar/con
 
 Please test with at least one Taskbar Tab window and an ordinary Zen window open.
 
-### Headerbar
+### Headerbar and Tools menu
 
 - [ ] A headerbar appears above the website content in the Taskbar Tab window.
 - [ ] Default page title and favicon appear when no customization exists.
+- [ ] The empty headerbar area can be used to drag the window.
+- [ ] Minimize, maximize/restore, and close all work.
+- [ ] Long titles truncate instead of pushing the controls out of view, and the headerbar remains usable at narrow window widths.
+- [ ] The Tools menu opens compactly, with accent icons and hover washes, neutral labels/separators, and the site host right-aligned on the App info row.
+- [ ] The navigation row changes Reload to Stop while a page is loading; Stop cancels the load. Back/Forward disable without history.
+- [ ] The headerbar shows a loading indicator during navigation and removes it when loading finishes.
+- [ ] `Ctrl+L` copies the current URL and shows the copy confirmation toast.
+- [ ] `Alt+Left/Right` navigate backward/forward.
+- [ ] `Ctrl+R` and `F5` reload; `Ctrl+Shift+R` bypasses the cache; `Esc` stops an active load.
+- [ ] Site Permissions… opens the native permissions panel for the current site inside the Taskbar Tab window, without a separate regular window.
+- [ ] Downloads opens `about:downloads` in a regular Zen window; downloads behave normally.
+- [ ] On Linux, the Uninstall item is labeled with the short app name (custom name if set, otherwise the first title segment) and its confirmation dialog uses the same name; confirming removes only the matching desktop launcher, then closes the Taskbar Tab window; website data remains.
+- [ ] Check Manifest reports `Manifest: detected`, `Manifest: incomplete` (with missing fields named in the tooltip), `Manifest: not found`, `Manifest: not a web page`, or `Manifest: unreadable`, as appropriate.
 - [ ] Open Tools → Settings and verify the submenu and each action have distinct symbolic icons.
 - [ ] Set a custom app name and verify it persists after navigation and restart.
 - [ ] Choose a custom icon and verify it replaces the favicon after restart.
-- [ ] Reset customization and verify the website defaults return.
-- [ ] The empty headerbar area can be used to drag the window.
-- [ ] Minimize works.
-- [ ] Maximize and restore both work.
-- [ ] Close works.
-- [ ] Long titles truncate instead of pushing the controls out of view.
-- [ ] The headerbar remains usable at narrow window widths.
-- [ ] The Tools menu changes Reload to Stop while a page is loading; Stop cancels the load.
-- [ ] The headerbar shows a loading indicator during navigation and removes it when loading finishes.
-- [ ] Ctrl+L copies the current URL and shows the existing copy confirmation.
-- [ ] Alt+Left/Right navigate backward/forward.
-- [ ] Ctrl+R and F5 reload; Ctrl+Shift+R bypasses the cache; Esc stops an active load.
-- [ ] Site Permissions opens the current site in a regular Zen window and opens its native identity/site panel.
-- [ ] Downloads opens `about:downloads` in a regular Zen window; downloads behave normally.
-- [ ] On Linux, Uninstall removes only the matching desktop launcher after confirmation, then closes the Taskbar Tab window; website data remains.
-- [ ] The PWA status distinguishes no manifest, a readable manifest with common metadata, incomplete metadata, and an unreadable manifest.
+- [ ] Reset App and verify the website defaults return.
 - [ ] Ordinary Zen windows are unchanged.
 
-### Context-menu action
+### Context-menu action and links
 
 - [ ] Right-clicking a normal web page in a Taskbar Tab shows **Open in Zen Window**.
 - [ ] Choosing the action opens the same page in an existing regular Zen window.
@@ -130,12 +135,17 @@ If something is wrong, report your Zen version, Sine version, operating system, 
 - The headerbar relies on Firefox's browser-chrome window methods and XUL elements, which are internal browser interfaces and may change.
 - The context-menu action opens the current page URL, not a separately clicked link's destination.
 - The JavaScript features require Sine to be permitted to load unofficial JavaScript mods.
+- The Uninstall item's short app name is a heuristic — the first segment of the initial page title (custom names are used as-is). Reversed titles such as `Page | Site` therefore show the page segment.
 
 ## Technical notes
 
-The stylesheet is scoped to `:root[taskbartab]`. It styles the custom `#zen-pwa-headerbar`. The script inserts that headerbar immediately before `#appcontent` on older layouts, or before `#zen-appcontent-navbar-wrapper` inside `#zen-appcontent-wrapper` on current Zen Taskbar Tab layouts. It creates the title/favicon area and theme-aware native-window action buttons with state-sensitive vector icons, updates the title and favicon on page changes, and removes its listeners and injected UI when the window unloads or the Taskbar Tab attribute is removed.
+The stylesheet is scoped to `:root[taskbartab]` and styles the custom `#zen-pwa-headerbar`. The script inserts that headerbar immediately before `#appcontent` on older layouts, or before `#zen-appcontent-navbar-wrapper` inside `#zen-appcontent-wrapper` on current Zen Taskbar Tab layouts. It creates the title/favicon area, theme-aware native-window action buttons with state-sensitive vector icons, and the Tools button/popup; updates the title and favicon on page changes; and removes its listeners and injected UI when the window unloads or the Taskbar Tab attribute is removed.
 
-The same script adds one item to the Taskbar Tab page context menu and intercepts external/new-context HTTP(S) link clicks in the Taskbar Tab document. It waits for delayed browser startup and for the context-menu popup to exist, and removes its menu item and observers during cleanup.
+The Tools popup is a XUL `menupopup` whose items are refreshed on every showing (`updateToolsMenu`): host and shortcut hints (`acceltext`), the dynamic Uninstall label (`shortAppName()` reduces the initial title to its first non-empty segment, while custom names pass through unchanged), and disabled states. The manifest check evaluates `name`/`short_name`, `start_url`, `icons`, and `display`, and reports through the item's label and tooltip.
+
+The same script adds one item to the Taskbar Tab page context menu and intercepts external or new-context HTTP(S) link clicks in the Taskbar Tab document. It waits for delayed browser startup and for the context-menu popup to exist, and removes its menu item and observers during cleanup.
+
+Disabling **Zen PWA** in Sine disables both the stylesheet and the headerbar/context-menu script.
 
 ## License
 
