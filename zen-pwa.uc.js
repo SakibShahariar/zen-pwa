@@ -291,7 +291,7 @@
     button.setAttribute("type", "button");
 
     const icon = document.createXULElement("image");
-    icon.className = "zen-pwa-navigation-icon";
+    icon.className = `zen-pwa-navigation-icon zen-pwa-icon-${iconName}`;
     icon.setAttribute("aria-hidden", "true");
     button.append(icon);
 
