@@ -232,8 +232,8 @@
   width: 16px !important;
   height: 16px !important;
   transform: translateY(-50%) !important;
-  background: currentColor !important;
-  opacity: 0.82 !important;
+  background: var(--zen-primary-color, AccentColor) !important;
+  opacity: 1 !important;
   mask-position: center !important;
   mask-size: 16px 16px !important;
   mask-repeat: no-repeat !important;
@@ -394,8 +394,8 @@
   width: 24px !important;
   height: 24px !important;
   min-width: 24px !important;
-  background: currentColor !important;
-  opacity: .82 !important;
+  background: var(--zen-primary-color, AccentColor) !important;
+  opacity: 1 !important;
   mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M4 5.5A2.5 2.5 0 0 1 6.5 3h11A2.5 2.5 0 0 1 20 5.5v13a2.5 2.5 0 0 1-2.5 2.5h-11A2.5 2.5 0 0 1 4 18.5zM4 8h16M8 5.5h.01M11 5.5h.01' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round'/%3E%3C/svg%3E") center / contain no-repeat !important;
 }
 
@@ -441,18 +441,18 @@
 :root[taskbartab] #zen-pwa-tools-popup .zen-pwa-tools-menuitem:hover,
 :root[taskbartab] #zen-pwa-tools-popup .zen-pwa-tools-menuitem[_moz-menuactive="true"] {
   color: var(--arrowpanel-color, var(--toolbar-color, currentColor)) !important;
-  background: var(--panel-item-hover-bgcolor, color-mix(in srgb, currentColor 9%, transparent)) !important;
+  background: color-mix(in srgb, var(--zen-primary-color, AccentColor) 14%, transparent) !important;
 }
 
 :root[taskbartab] #zen-pwa-tools-popup .zen-pwa-tools-menuitem:active {
-  background: var(--panel-item-active-bgcolor, color-mix(in srgb, currentColor 15%, transparent)) !important;
+  background: color-mix(in srgb, var(--zen-primary-color, AccentColor) 24%, transparent) !important;
 }
 
 :root[taskbartab] #zen-pwa-tools-popup menuseparator {
   margin: 6px 8px !important;
   padding: 0 !important;
   border: 0 !important;
-  border-top: 1px solid var(--panel-separator-color, color-mix(in srgb, currentColor 13%, transparent)) !important;
+  border-top: 1px solid color-mix(in srgb, var(--zen-primary-color, AccentColor) 28%, transparent) !important;
 }
 
 :root[taskbartab] #zen-pwa-tools-popup .zen-pwa-tools-menuitem-uninstall {
@@ -494,8 +494,8 @@
   top: 50% !important;
   display: block !important;
   transform: translateY(-50%) !important;
-  background: currentColor !important;
-  opacity: 0.82 !important;
+  background: var(--zen-primary-color, AccentColor) !important;
+  opacity: 1 !important;
   mask-position: center !important;
   mask-repeat: no-repeat !important;
   inset-inline-start: 16px !important;
@@ -579,7 +579,7 @@
   height: 20px !important;
   min-height: 20px !important;
   margin: 0 !important;
-  background-color: currentColor !important;
+  background-color: var(--zen-primary-color, AccentColor) !important;
   opacity: 1 !important;
   -moz-context-properties: fill !important;
   mask-position: center !important;
@@ -600,11 +600,11 @@
 }
 
 :root[taskbartab] #zen-pwa-tools-popup .zen-pwa-navigation-button:hover:not([disabled="true"]) {
-  background: var(--panel-item-hover-bgcolor, color-mix(in srgb, currentColor 9%, transparent)) !important;
+  background: color-mix(in srgb, var(--zen-primary-color, AccentColor) 14%, transparent) !important;
 }
 
 :root[taskbartab] #zen-pwa-tools-popup .zen-pwa-navigation-button:active:not([disabled="true"]) {
-  background: var(--panel-item-active-bgcolor, color-mix(in srgb, currentColor 15%, transparent)) !important;
+  background: color-mix(in srgb, var(--zen-primary-color, AccentColor) 24%, transparent) !important;
 }
 
 :root[taskbartab] #zen-pwa-tools-popup .zen-pwa-navigation-button[disabled="true"],
@@ -624,6 +624,6 @@
 :root[taskbartab] #zen-pwa-tools-popup .zen-pwa-app-info .menu-accel,
 :root[taskbartab] #zen-pwa-tools-popup .zen-pwa-tools-menuitem .menu-accel {
   margin-inline-start: 16px !important;
-  color: var(--description-foreground, color-mix(in srgb, currentColor 62%, transparent)) !important;
+  color: var(--zen-primary-color, AccentColor) !important;
   font-size: 13px !important;
 }
