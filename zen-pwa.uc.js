@@ -31,6 +31,7 @@
   let forwardMenuItem = null;
   let reloadMenuItem = null;
   let copyURLMenuItem = null;
+  let appInfoMenuItem = null;
   let openWindowMenuItem = null;
   let sitePermissionsMenuItem = null;
   let downloadsMenuItem = null;
@@ -566,6 +567,7 @@
   function updateToolsMenu() {
     const browser = gBrowser?.selectedBrowser;
     const navigation = browser?.webNavigation;
+    appInfoMenuItem?.setAttribute("acceltext", currentWebHost());
     if (backMenuItem) backMenuItem.disabled = !navigation?.canGoBack;
     if (forwardMenuItem) forwardMenuItem.disabled = !navigation?.canGoForward;
 
@@ -657,6 +659,7 @@
     reloadMenuItem = createNavigationButton("Reload", "reload", stopOrReload);
     navigationRow.append(backMenuItem, forwardMenuItem, reloadMenuItem);
     copyURLMenuItem = createToolsMenuItem("Copy URL", "copy", copyCurrentURL);
+    copyURLMenuItem.setAttribute("acceltext", "Ctrl+L");
     openWindowMenuItem = createToolsMenuItem(
       "Open in New Zen Window",
       "open-window",
@@ -682,10 +685,9 @@
     const appInfo = document.createXULElement("menuitem");
     appInfo.className = "zen-pwa-app-info";
     appInfo.disabled = true;
-    appInfo.setAttribute(
-      "label",
-      `${initialAppTitle || gBrowser?.selectedBrowser?.contentTitle || gBrowser?.selectedBrowser?.contentDocument?.title || "Web App"}  ·  ${currentWebHost()}`
-    );
+    appInfo.setAttribute("label", "App info");
+    appInfo.setAttribute("acceltext", currentWebHost());
+    appInfoMenuItem = appInfo;
 
     sitePermissionsMenuItem = createToolsMenuItem("Site Permissions…", "permissions", openSitePermissions);
     downloadsMenuItem = createToolsMenuItem("Downloads", "downloads", openDownloads);
@@ -939,6 +941,7 @@
     forwardMenuItem = null;
     reloadMenuItem = null;
     copyURLMenuItem = null;
+    appInfoMenuItem = null;
     openWindowMenuItem = null;
     sitePermissionsMenuItem = null;
     appNameMenuItem = null;

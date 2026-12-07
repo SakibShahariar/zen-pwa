@@ -421,20 +421,21 @@
 }
 
 :root[taskbartab] #zen-pwa-tools-popup .zen-pwa-tools-menuitem {
-  min-height: 42px !important;
+  min-height: 36px !important;
   box-sizing: border-box !important;
   padding-inline-start: 48px !important;
   padding-inline-end: 12px !important;
   border-radius: 8px !important;
-  font-size: 15px !important;
+  font-size: 14px !important;
+  font-weight: 400 !important;
   line-height: 1.35 !important;
 }
 
 :root[taskbartab] #zen-pwa-tools-popup .zen-pwa-tools-menuitem::before {
   inset-inline-start: 16px !important;
-  width: 18px !important;
-  height: 18px !important;
-  mask-size: 18px 18px !important;
+  width: 16px !important;
+  height: 16px !important;
+  mask-size: 16px 16px !important;
 }
 
 :root[taskbartab] #zen-pwa-tools-popup .zen-pwa-tools-menuitem:hover,
@@ -472,10 +473,11 @@
 }
 
 :root[taskbartab] #zen-pwa-tools-popup .zen-pwa-app-info {
-  min-height: 54px !important;
+  position: relative !important;
+  min-height: 40px !important;
   padding-inline-start: 48px !important;
   font-size: 14px !important;
-  font-weight: 600 !important;
+  font-weight: 400 !important;
   opacity: 1 !important;
 }
 
@@ -485,10 +487,21 @@
 }
 
 :root[taskbartab] #zen-pwa-tools-popup .zen-pwa-app-info::before {
+  /* The shared icon rule targets .zen-pwa-tools-menuitem, which the header
+     row does not have, so without these the icon was never drawn. */
+  content: "" !important;
+  position: absolute !important;
+  top: 50% !important;
+  display: block !important;
+  transform: translateY(-50%) !important;
+  background: currentColor !important;
+  opacity: 0.82 !important;
+  mask-position: center !important;
+  mask-repeat: no-repeat !important;
   inset-inline-start: 16px !important;
-  width: 20px !important;
-  height: 20px !important;
-  mask-size: 20px 20px !important;
+  width: 16px !important;
+  height: 16px !important;
+  mask-size: 16px 16px !important;
 }
 
 
@@ -525,9 +538,9 @@
   -moz-box-align: center !important;
   -moz-box-pack: start !important;
   width: 100% !important;
-  min-height: 56px !important;
+  min-height: 44px !important;
   box-sizing: border-box !important;
-  padding: 4px 8px !important;
+  padding: 2px 8px !important;
 }
 
 :root[taskbartab] #zen-pwa-tools-popup .zen-pwa-navigation-button {
@@ -540,8 +553,8 @@
   width: 33.3333% !important;
   min-width: 33.3333% !important;
   max-width: 33.3333% !important;
-  height: 44px !important;
-  min-height: 44px !important;
+  height: 36px !important;
+  min-height: 36px !important;
   margin: 0 !important;
   padding: 0 !important;
   border: 0 !important;
@@ -604,4 +617,13 @@
 :root[taskbartab] #zen-pwa-tools-popup .zen-pwa-navigation-button:focus-visible {
   outline: 2px solid var(--zen-primary-color, var(--focus-outline-color, currentColor)) !important;
   outline-offset: -2px !important;
+}
+
+
+/* Right-aligned secondary text (site host, shortcuts), like Helium's menu. */
+:root[taskbartab] #zen-pwa-tools-popup .zen-pwa-app-info .menu-accel,
+:root[taskbartab] #zen-pwa-tools-popup .zen-pwa-tools-menuitem .menu-accel {
+  margin-inline-start: 16px !important;
+  color: var(--description-foreground, color-mix(in srgb, currentColor 62%, transparent)) !important;
+  font-size: 13px !important;
 }
