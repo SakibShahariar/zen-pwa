@@ -99,9 +99,12 @@
   }
 
   // First page titles are often "Site | Page" — Helium-style menus show only
-  // the site segment. Custom names set by the user bypass this entirely.
+  // the first non-empty segment. Custom names set by the user bypass this.
   function shortAppName(name) {
-    return (name || "").split(/\s[|–—·:-]\s/)[0].trim();
+    return (name || "")
+      .split(/\s[|–—·:-]\s/)
+      .map(segment => segment.trim())
+      .find(Boolean) || "";
   }
 
   function readAppOverrides() {
@@ -478,7 +481,7 @@
       const complete = hasName && hasStartURL && hasIcons && display;
       pwaStatusMenuItem.setAttribute(
         "label",
-        complete ? "PWA manifest detected" : "Manifest found · incomplete app metadata"
+        complete ? "Manifest: detected" : "Manifest found · incomplete app metadata"
       );
       pwaStatusMenuItem.disabled = false;
       pwaStatusMenuItem.setAttribute(
