@@ -10,17 +10,17 @@ A Sine mod that gives Zen Browser's Taskbar Tab windows a compact, app-style hea
 - Shows the current website's favicon as a monochrome, Zen-accent-colored logo silhouette, alongside the page title.
 - Uses a Zen-style accent-colored fallback symbol only when a website has no favicon.
 - Provides minimize, maximize/restore, and close controls.
-- Adds a Helium-inspired Tools menu with an app identity header, comfortable row heights, consistent icon alignment, and grouped Back, Forward, Stop/Reload, Copy URL, Open in New Zen Window, Site Permissions, Downloads, PWA check, uninstall, and settings actions.
+- Adds a Helium-inspired Tools menu with an app identity header, comfortable row heights, consistent icon alignment, and grouped Back, Forward, Stop/Reload, Copy URL, Open in Zen Window, Site Permissions, Downloads, PWA check, uninstall, and settings actions.
 - Changes Reload to Stop while the current page is loading, then restores Reload when loading finishes.
 - Shows a subtle animated loading indicator along the bottom edge of the headerbar.
 - Shows a brief success or error toast after attempting to copy the current URL.
 - Disables Back and Forward menu actions when the current page has no corresponding history entry.
-- Disables Copy URL and Open in New Zen Window on non-HTTP(S) pages, where those actions are unavailable.
+- Disables Copy URL and Open in Zen Window on non-HTTP(S) pages, where those actions are unavailable.
 - Adds app-window keyboard shortcuts: Alt+Left/Right for history, Ctrl+R or F5 to reload, Ctrl+Shift+R for a cache-bypassing reload, Esc to stop a load, and Ctrl+L to copy the current URL.
 - Opens Zen’s native site-permissions panel directly from the Taskbar Tab headerbar, without opening the website in a separate regular Zen window. Uses the current Taskbar Tab browser so permission changes apply to the app’s actual site session.
 - Opens the built-in `about:downloads` manager in a regular Zen window; downloads continue to use Zen/Firefox’s normal download pipeline.
-- Adds a Linux-only Uninstall Web App action that removes the matching Taskbar Tab `.desktop` launcher by parsing its quoted `Exec` arguments (including `XDG_DATA_HOME` locations) and closes the app window. It deliberately preserves the browser profile, website data, and downloaded files.
-- Adds a clickable **Check PWA Manifest** action that checks the current page’s linked Web App Manifest and reports whether common PWA metadata is present. This is informational and does not claim that a site is installable.
+- Adds a Linux-only Uninstall action that removes the matching Taskbar Tab `.desktop` launcher by parsing its quoted `Exec` arguments (including `XDG_DATA_HOME` locations) and closes the app window. It deliberately preserves the browser profile, website data, and downloaded files.
+- Adds a clickable **Check Manifest** action that checks the current page’s linked Web App Manifest and reports whether common PWA metadata is present. This is informational and does not claim that a site is installable.
 - Makes the empty headerbar area draggable.
 - Uses Zen's native theme text and toolbar-surface colors, with the active Zen accent color for window-control hover, pressed, and keyboard-focus states.
 - Adds comfortable spacing between the window edge and the favicon/title.
@@ -46,9 +46,9 @@ When a favicon exists, the script uses the favicon image as a CSS alpha mask and
 - Routes links explicitly targeting a new browsing context (for example, `target="_blank"`) to a regular Zen window, even when they point to the same origin.
 - Leaves downloads and non-HTTP(S) protocols to the browser's normal handling.
 
-### Open in New Zen Window
+### Open in Zen Window
 
-- Adds **Open in New Zen Window** to Taskbar Tab page context menus.
+- Adds **Open in Zen Window** to Taskbar Tab page context menus.
 - Opens the current HTTP or HTTPS page in a regular Zen window, in a new tab.
 - Reuses an already-open regular Zen window when one exists.
 - Creates a regular Zen window first when the Taskbar Tab is the only browser window.
@@ -102,13 +102,13 @@ Please test with at least one Taskbar Tab window and an ordinary Zen window open
 - [ ] Ctrl+R and F5 reload; Ctrl+Shift+R bypasses the cache; Esc stops an active load.
 - [ ] Site Permissions opens the current site in a regular Zen window and opens its native identity/site panel.
 - [ ] Downloads opens `about:downloads` in a regular Zen window; downloads behave normally.
-- [ ] On Linux, Uninstall Web App removes only the matching desktop launcher after confirmation, then closes the Taskbar Tab window; website data remains.
+- [ ] On Linux, Uninstall removes only the matching desktop launcher after confirmation, then closes the Taskbar Tab window; website data remains.
 - [ ] The PWA status distinguishes no manifest, a readable manifest with common metadata, incomplete metadata, and an unreadable manifest.
 - [ ] Ordinary Zen windows are unchanged.
 
 ### Context-menu action
 
-- [ ] Right-clicking a normal web page in a Taskbar Tab shows **Open in New Zen Window**.
+- [ ] Right-clicking a normal web page in a Taskbar Tab shows **Open in Zen Window**.
 - [ ] Choosing the action opens the same page in an existing regular Zen window.
 - [ ] With no regular Zen window open, choosing the action creates one and opens the page there.
 - [ ] The action is disabled on non-HTTP(S) pages.

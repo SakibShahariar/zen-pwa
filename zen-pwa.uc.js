@@ -8,7 +8,7 @@
   "use strict";
 
   const MENU_ID = "zen-pwa-open-in-browser-window";
-  const MENU_LABEL = "Open in New Zen Window";
+  const MENU_LABEL = "Open in Zen Window";
   const HEADERBAR_ID = "zen-pwa-headerbar";
   const STARTUP_TOPIC = "browser-delayed-startup-finished";
   const APP_OVERRIDES_PREF = "userChrome.zenPwa.appOverrides";
@@ -440,17 +440,17 @@
     const browser = gBrowser?.selectedBrowser;
     const doc = browser?.contentDocument;
     if (!pwaStatusMenuItem) return;
-    pwaStatusMenuItem.setAttribute("label", "Checking PWA manifest…");
+    pwaStatusMenuItem.setAttribute("label", "Checking manifest…");
     pwaStatusMenuItem.disabled = true;
     if (!doc || !["http:", "https:"].includes(doc.location?.protocol)) {
-      pwaStatusMenuItem.setAttribute("label", "PWA: not a web page");
+      pwaStatusMenuItem.setAttribute("label", "Not a web page");
       pwaStatusMenuItem.disabled = false;
       return;
     }
 
     const manifestLink = doc.querySelector('link[rel~="manifest"][href]');
     if (!manifestLink) {
-      pwaStatusMenuItem.setAttribute("label", "PWA: no manifest found");
+      pwaStatusMenuItem.setAttribute("label", "No manifest found");
       pwaStatusMenuItem.disabled = false;
       pwaStatusMenuItem.setAttribute("tooltiptext", "No linked Web App Manifest was found. Select to check again.");
       return;
@@ -482,7 +482,7 @@
       );
     } catch (error) {
       if (token !== pwaCheckToken) return;
-      pwaStatusMenuItem.setAttribute("label", "PWA: manifest could not be read");
+      pwaStatusMenuItem.setAttribute("label", "Manifest unreadable");
       pwaStatusMenuItem.disabled = false;
       pwaStatusMenuItem.setAttribute("tooltiptext", String(error));
     }
@@ -661,7 +661,7 @@
     copyURLMenuItem = createToolsMenuItem("Copy URL", "copy", copyCurrentURL);
     copyURLMenuItem.setAttribute("acceltext", "Ctrl+L");
     openWindowMenuItem = createToolsMenuItem(
-      "Open in New Zen Window",
+      "Open in Zen Window",
       "open-window",
       openInRegularWindow
     );
@@ -674,7 +674,7 @@
     settingsPopup.id = "zen-pwa-settings-popup";
     appNameMenuItem = createToolsMenuItem("App Name…", "app-name", customizeAppName);
     appIconMenuItem = createToolsMenuItem("App Icon…", "app-icon", chooseAppIcon);
-    resetAppMenuItem = createToolsMenuItem("Reset Customization", "app-reset", resetAppCustomization);
+    resetAppMenuItem = createToolsMenuItem("Reset App", "app-reset", resetAppCustomization);
     settingsPopup.append(appNameMenuItem, appIconMenuItem);
     settingsPopup.appendChild(document.createXULElement("menuseparator"));
     settingsPopup.appendChild(resetAppMenuItem);
@@ -691,10 +691,10 @@
 
     sitePermissionsMenuItem = createToolsMenuItem("Site Permissions…", "permissions", openSitePermissions);
     downloadsMenuItem = createToolsMenuItem("Downloads", "downloads", openDownloads);
-    pwaStatusMenuItem = createToolsMenuItem("Check PWA Manifest", "pwa-status", updatePWAStatus);
+    pwaStatusMenuItem = createToolsMenuItem("Check Manifest", "pwa-status", updatePWAStatus);
     pwaStatusMenuItem.disabled = false;
     pwaStatusMenuItem.setAttribute("tooltiptext", "Check this website's Web App Manifest");
-    uninstallMenuItem = createToolsMenuItem("Uninstall Web App…", "uninstall", uninstallWebApp);
+    uninstallMenuItem = createToolsMenuItem("Uninstall…", "uninstall", uninstallWebApp);
     uninstallMenuItem.disabled = !findTaskbarLauncher();
 
     toolsPopup.appendChild(appInfo);
