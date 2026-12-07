@@ -98,7 +98,7 @@
     } catch { return null; }
   }
 
-  // First page titles are often "Site | Page" — Helium-style menus show only
+  // First page titles are often "Site | Page" — menus read better with only
   // the first non-empty segment. Custom names set by the user bypass this.
   function shortAppName(name) {
     return (name || "")

@@ -365,7 +365,7 @@
 }
 
 
-/* Helium-inspired app menu: larger hit targets, a clear identity header,
+/* App menu: larger hit targets, a clear identity header,
    and theme-native panel surfaces instead of the default narrow menu. */
 :root[taskbartab] #zen-pwa-tools-popup {
   min-width: 300px !important;
@@ -620,7 +620,7 @@
 }
 
 
-/* Right-aligned secondary text (site host, shortcuts), like Helium's menu. */
+/* Right-aligned secondary text (site host, shortcuts). */
 :root[taskbartab] #zen-pwa-tools-popup .zen-pwa-app-info .menu-accel,
 :root[taskbartab] #zen-pwa-tools-popup .zen-pwa-tools-menuitem .menu-accel {
   margin-inline-start: 16px !important;

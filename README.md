@@ -1,13 +1,13 @@
 # Zen PWA
 
-A [Sine](https://github.com/CosmoCreeper/Sine) mod that turns Zen Browser's Taskbar Tab windows into compact, app-style web app windows — a custom headerbar instead of browser chrome, plus a Helium-inspired Tools menu. Ordinary Zen windows are unchanged.
+A [Sine](https://github.com/CosmoCreeper/Sine) mod that turns Zen Browser's Taskbar Tab windows into compact, app-style web app windows — a custom headerbar instead of browser chrome, plus a compact Tools menu. Ordinary Zen windows are unchanged.
 
 > **Install via Sine:** add `SakibShahariar/zen-pwa`, enable unofficial JS, and restart Zen.
 
 ## Features
 
 - Custom 40px headerbar with window controls — draggable, loading indicator, browser toolbar hidden (Taskbar Tab windows only)
-- Helium-style Tools menu with navigation row, Copy URL, permissions, downloads, manifest check, uninstall, and Settings — site host and shortcut hints right-aligned
+- Compact Tools menu with navigation row, Copy URL, permissions, downloads, manifest check, uninstall, and Settings — site host and shortcut hints right-aligned
 - Keyboard shortcuts: `Ctrl`+`L` copy URL, `Alt`+arrows for history, reload/`F5`, `Ctrl`+`Shift`+`R` hard reload, `Esc` to stop
 - Custom app name and icon per app, saved in your profile
 - External and `target="_blank"` links open in a regular Zen window; same-origin links stay in-app
