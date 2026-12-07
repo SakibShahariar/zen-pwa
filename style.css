@@ -452,7 +452,7 @@
   margin: 6px 8px !important;
   padding: 0 !important;
   border: 0 !important;
-  border-top: 1px solid color-mix(in srgb, var(--zen-primary-color, AccentColor) 28%, transparent) !important;
+  border-top: 1px solid var(--panel-separator-color, color-mix(in srgb, currentColor 13%, transparent)) !important;
 }
 
 :root[taskbartab] #zen-pwa-tools-popup .zen-pwa-tools-menuitem-uninstall {
@@ -624,6 +624,6 @@
 :root[taskbartab] #zen-pwa-tools-popup .zen-pwa-app-info .menu-accel,
 :root[taskbartab] #zen-pwa-tools-popup .zen-pwa-tools-menuitem .menu-accel {
   margin-inline-start: 16px !important;
-  color: var(--zen-primary-color, AccentColor) !important;
+  color: color-mix(in srgb, var(--zen-primary-color, AccentColor) 60%, currentColor) !important;
   font-size: 13px !important;
 }

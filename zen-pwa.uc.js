@@ -98,6 +98,12 @@
     } catch { return null; }
   }
 
+  // First page titles are often "Site | Page" — Helium-style menus show only
+  // the site segment. Custom names set by the user bypass this entirely.
+  function shortAppName(name) {
+    return (name || "").split(/\s[|–—·:-]\s/)[0].trim();
+  }
+
   function readAppOverrides() {
     try {
       const value = JSON.parse(Services.prefs.getStringPref(APP_OVERRIDES_PREF, "{}"));
@@ -400,7 +406,7 @@
       return;
     }
 
-    const appName = appOverride?.name || initialAppTitle;
+    const appName = appOverride?.name || shortAppName(initialAppTitle);
     const confirmed = Services.prompt.confirm(
       window,
       appName ? `Uninstall ${appName}` : "Uninstall Web App",
@@ -444,14 +450,14 @@
     pwaStatusMenuItem.setAttribute("label", "Checking manifest…");
     pwaStatusMenuItem.disabled = true;
     if (!doc || !["http:", "https:"].includes(doc.location?.protocol)) {
-      pwaStatusMenuItem.setAttribute("label", "Not a web page");
+      pwaStatusMenuItem.setAttribute("label", "Manifest: not a web page");
       pwaStatusMenuItem.disabled = false;
       return;
     }
 
     const manifestLink = doc.querySelector('link[rel~="manifest"][href]');
     if (!manifestLink) {
-      pwaStatusMenuItem.setAttribute("label", "No manifest found");
+      pwaStatusMenuItem.setAttribute("label", "Manifest: not found");
       pwaStatusMenuItem.disabled = false;
       pwaStatusMenuItem.setAttribute("tooltiptext", "No linked Web App Manifest was found. Select to check again.");
       return;
@@ -483,7 +489,7 @@
       );
     } catch (error) {
       if (token !== pwaCheckToken) return;
-      pwaStatusMenuItem.setAttribute("label", "Manifest unreadable");
+      pwaStatusMenuItem.setAttribute("label", "Manifest: unreadable");
       pwaStatusMenuItem.disabled = false;
       pwaStatusMenuItem.setAttribute("tooltiptext", String(error));
     }
@@ -588,7 +594,7 @@
     }
 
     if (uninstallMenuItem) {
-      const appName = appOverride?.name || initialAppTitle;
+      const appName = appOverride?.name || shortAppName(initialAppTitle);
       uninstallMenuItem.setAttribute(
         "label",
         !appName
