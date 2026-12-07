@@ -1,6 +1,6 @@
 # Changelog
 
-Notable changes to Zen PWA, newest first. Versions follow semantic versioning: minor bumps add features, patch bumps are fixes and polish. The mod is pre-1.0 and still evolving quickly.
+Notable changes to Zen PWA, newest first. Versions follow semantic versioning: minor bumps add features, patch bumps are fixes and polish. The mod is pre-1.0 and still evolving quickly. Early entries were reconstructed from commit history when this file was created on 2026-12-07, so many share that date.
 
 ## 0.12.18 — 2026-12-07
 

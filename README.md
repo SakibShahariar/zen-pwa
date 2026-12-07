@@ -8,7 +8,7 @@ A [Sine](https://github.com/CosmoCreeper/Sine) mod that turns Zen Browser's Task
 
 - Custom 40px headerbar with window controls — draggable, loading indicator, browser toolbar hidden (Taskbar Tab windows only)
 - Helium-style Tools menu with navigation row, Copy URL, permissions, downloads, manifest check, uninstall, and Settings — site host and shortcut hints right-aligned
-- Keyboard shortcuts: `Ctrl`/`⌘`+`L` copy URL, `Alt`+arrows for history, reload/`F5`, `Ctrl`+`Shift`+`R` hard reload, `Esc` to stop
+- Keyboard shortcuts: `Ctrl`+`L` copy URL, `Alt`+arrows for history, reload/`F5`, `Ctrl`+`Shift`+`R` hard reload, `Esc` to stop
 - Custom app name and icon per app, saved in your profile
 - External and `target="_blank"` links open in a regular Zen window; same-origin links stay in-app
 - **Open in Zen Window** from the page context menu
@@ -31,7 +31,7 @@ A [Sine](https://github.com/CosmoCreeper/Sine) mod that turns Zen Browser's Task
 
 | Environment | Zen | Sine | Status |
 |---|---|---|---|
-| Linux (GNOME) | 1.25.1b | 2.3.4.1c | Tested |
+| Linux (GNOME) | 1.25.1b | 2.3.4.1c | Tested 2026-12-07 |
 | macOS | — | — | Not supported (Firefox Taskbar Tabs) |
 | Windows | — | — | Untested |
 
@@ -50,7 +50,11 @@ The full contributor checklist lives in [TESTING.md](TESTING.md). Something wron
 
 ## Technical notes
 
-The stylesheet is scoped to `:root[taskbartab]`. The script inserts `#zen-pwa-headerbar` before `#appcontent` on older layouts or before `#zen-appcontent-navbar-wrapper` on current ones, and removes its UI and listeners on unload. Favicon and window-control icons are CSS alpha masks painted with `--zen-primary-color` (falling back to the system `AccentColor`): transparent favicons render as clean silhouettes, opaque ones may show as tiles, and a symbolic fallback icon appears when no favicon exists. Hover, pressed, and focus states reuse the accent without tinting the whole headerbar. Tools labels and disabled states refresh whenever the popup shows; `shortAppName()` reduces the initial title to its first non-empty segment. The manifest check evaluates `name`/`short_name`, `start_url`, `icons`, and `display`. Disabling the mod in Sine disables both the stylesheet and the script.
+- **Insertion & cleanup:** scoped to `:root[taskbartab]`; the headerbar goes before `#appcontent` on older layouts or before `#zen-appcontent-navbar-wrapper` on current ones. UI and listeners are removed on unload or when the `taskbartab` attribute is removed; disabling the mod in Sine disables stylesheet and script together.
+- **Accent painting:** favicon and window-control icons are CSS alpha masks painted with `--zen-primary-color` (fallback: system `AccentColor`). Transparent favicons render as clean silhouettes, opaque ones may show as tiles, and a symbolic fallback appears with no favicon. Hover, pressed, and focus states reuse the accent without tinting the whole headerbar.
+- **Label refresh:** `updateToolsMenu()` runs whenever the popup shows, refreshing host/shortcut hints, disabled states, and the Uninstall label. `shortAppName()` reduces the initial title to its first non-empty segment; custom names pass through unchanged.
+- **Manifest check:** evaluates `name`/`short_name`, `start_url`, `icons`, and `display`; results and missing fields are shown in the item label and tooltip.
+- **Input:** shortcut handling accepts `Cmd` like `Ctrl` in code (macOS itself is unsupported — see Compatibility).
 
 ## Recent changes
 

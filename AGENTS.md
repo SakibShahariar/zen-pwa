@@ -10,3 +10,4 @@ These instructions apply to the entire repository.
 - Keep the manifest version aligned with the mod's actual state; do not reuse a version for different published contents.
 - Where the Sine manifest/update mechanism supports `updatedAt`, include it and advance it whenever publishing an update so update detection can recognize the newer manifest. Use a real UTC timestamp; do not invent a future date.
 - Validate `theme.json` as JSON and check that `version` is present and valid before committing or publishing. Verify the final manifest from the target branch after the write.
+- Add a CHANGELOG.md entry for every version bump, in the same commit when practical.
