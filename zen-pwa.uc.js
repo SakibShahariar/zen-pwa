@@ -282,6 +282,17 @@
     return item;
   }
 
+  function createNavigationButton(label, iconName, command) {
+    const button = document.createXULElement("toolbarbutton");
+    button.className = `zen-pwa-tools-menuitem zen-pwa-navigation-button zen-pwa-tools-menuitem-${iconName}`;
+    button.setAttribute("label", "");
+    button.setAttribute("tooltiptext", label);
+    button.setAttribute("aria-label", label);
+    button.setAttribute("type", "button");
+    button.addEventListener("command", command);
+    return button;
+  }
+
   function openSitePermissions(event) {
     const browser = gBrowser?.selectedBrowser;
     if (!browser || !currentWebURL()) {
@@ -629,21 +640,16 @@
 
     toolsPopup = document.createXULElement("menupopup");
     toolsPopup.id = "zen-pwa-tools-popup";
-    backMenuItem = createToolsMenuItem("Back", "back", goBack);
-    forwardMenuItem = createToolsMenuItem("Forward", "forward", goForward);
-    reloadMenuItem = createToolsMenuItem("Reload", "reload", stopOrReload);
-
-    // Navigation is a compact three-button toolbar rather than three
-    // full-width menu rows. Keep accessible names and hover tooltips.
-    for (const [item, label] of [
-      [backMenuItem, "Back"],
-      [forwardMenuItem, "Forward"],
-      [reloadMenuItem, "Reload"],
-    ]) {
-      item.setAttribute("label", "");
-      item.setAttribute("tooltiptext", label);
-      item.setAttribute("aria-label", label);
-    }
+    // A real XUL box groups the three toolbarbuttons into one horizontal row.
+    // Styling three menuitems cannot override the popup's native vertical menu layout.
+    const navigationRow = document.createXULElement("hbox");
+    navigationRow.className = "zen-pwa-navigation-row";
+    navigationRow.setAttribute("align", "center");
+    navigationRow.setAttribute("pack", "center");
+    backMenuItem = createNavigationButton("Back", "back", goBack);
+    forwardMenuItem = createNavigationButton("Forward", "forward", goForward);
+    reloadMenuItem = createNavigationButton("Reload", "reload", stopOrReload);
+    navigationRow.append(backMenuItem, forwardMenuItem, reloadMenuItem);
     copyURLMenuItem = createToolsMenuItem("Copy URL", "copy", copyCurrentURL);
     openWindowMenuItem = createToolsMenuItem(
       "Open in New Zen Window",
@@ -685,7 +691,7 @@
 
     toolsPopup.appendChild(appInfo);
     toolsPopup.appendChild(document.createXULElement("menuseparator"));
-    toolsPopup.append(backMenuItem, forwardMenuItem, reloadMenuItem);
+    toolsPopup.appendChild(navigationRow);
     toolsPopup.appendChild(document.createXULElement("menuseparator"));
     toolsPopup.append(copyURLMenuItem, openWindowMenuItem);
     toolsPopup.appendChild(document.createXULElement("menuseparator"));
