@@ -481,14 +481,20 @@
       const complete = hasName && hasStartURL && hasIcons && display;
       pwaStatusMenuItem.setAttribute(
         "label",
-        complete ? "Manifest: detected" : "Manifest found · incomplete app metadata"
+        complete ? "Manifest: detected" : "Manifest: incomplete"
       );
       pwaStatusMenuItem.disabled = false;
+      const missingFields = [
+        hasName ? null : "app name",
+        hasStartURL ? null : "start URL",
+        hasIcons ? null : "icons",
+        display ? null : "app-style display mode",
+      ].filter(Boolean);
       pwaStatusMenuItem.setAttribute(
         "tooltiptext",
         complete
           ? "A manifest with app name, start URL, icon, and app-style display mode was found. This does not guarantee installability."
-          : "A manifest exists, but one or more common app metadata fields are missing. This is informational, not an installability test."
+          : `A manifest exists, but these fields are missing: ${missingFields.join(", ")}. This is informational, not an installability test.`
       );
     } catch (error) {
       if (token !== pwaCheckToken) return;
