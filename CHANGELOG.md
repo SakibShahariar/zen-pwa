@@ -1,0 +1,71 @@
+# Changelog
+
+Notable changes to Zen PWA, newest first. Versions follow semantic versioning: minor bumps add features, patch bumps are fixes and polish. The mod is pre-1.0 and still evolving quickly.
+
+## 0.12.18 — 2026-12-07
+
+- Incomplete-manifest label aligned to `Manifest: incomplete`; its tooltip now names the missing fields.
+
+## 0.12.17 — 2026-12-07
+
+- App-name shortening skips empty title segments; success label aligned to `Manifest: detected`.
+
+## 0.12.16 — 2026-12-07
+
+- Uninstall label uses the first title segment (custom names unchanged); manifest result labels share the `Manifest:` prefix; right-side text mixes accent with text color for contrast; separators neutral again.
+
+## 0.12.15 — 2026-12-07
+
+- Uninstall menu item and confirmation dialog labeled with the app name.
+
+## 0.12.14 — 2026-12-07
+
+- Shorter Tools menu names and manifest status labels.
+
+## 0.12.13 — 2026-12-07
+
+- Accent-heavy Tools popup: accent icons and hover/pressed washes.
+
+## 0.12.12 — 2026-12-07
+
+- Compact Tools rows and icons; site host and shortcut hints right-aligned; App info header icon fixed.
+
+## 0.12.11 — 2026-12-07
+
+- Collapsed navigation button widths fixed.
+
+## 0.12.10 — 2026-12-07
+
+- Navigation controls rebuilt as centered icon buttons with matching icons.
+
+## 0.12.9 — 2026-12-07
+
+- Navigation grouped into a compact horizontal toolbar row.
+
+## 0.12.8 — 2026-12-07
+
+- Navigation as three icon buttons.
+
+## 0.12.7 — 2026-12-07
+
+- Site Permissions opens in the app window.
+
+## 0.12.6 — 2026-12-06
+
+- App menu header and layout fixes, headerbar initialization for internal URLs, Back/Reload fixes, dimmed unavailable actions.
+
+## 0.12.0–0.12.3 — 2026-12-06
+
+- Tools menu restructured with an app identity header; menu layout and timestamp fixes.
+
+## 0.11.0–0.11.1 — 2026-12-06
+
+- Grouped settings with symbolic icons, keyboard shortcuts, native site tools, Linux uninstall, custom app names/icons, external-link routing, loading indicator with Stop.
+
+## 0.5.15–0.5.20 — 2026-12-05–2026-12-06
+
+- Headerbar title/favicon initialization fixes, Tools menu introduction, URL-copy toasts, theme-token polish.
+
+## Earlier 0.5.x
+
+- Initial Taskbar Tab headerbar, window controls, and theme-aware styling releases.
