@@ -400,9 +400,10 @@
       return;
     }
 
+    const appName = appOverride?.name || initialAppTitle;
     const confirmed = Services.prompt.confirm(
       window,
-      "Uninstall Web App",
+      appName ? `Uninstall ${appName}` : "Uninstall Web App",
       "Remove this web app's desktop launcher? This closes the app window but keeps your browser profile, website data, and downloads."
     );
     if (!confirmed) return;
@@ -584,6 +585,18 @@
     if (appIconMenuItem) appIconMenuItem.disabled = !hasAppIdentity;
     if (resetAppMenuItem) {
       resetAppMenuItem.disabled = !hasAppIdentity || !(appOverride?.name || appOverride?.icon);
+    }
+
+    if (uninstallMenuItem) {
+      const appName = appOverride?.name || initialAppTitle;
+      uninstallMenuItem.setAttribute(
+        "label",
+        !appName
+          ? "Uninstall…"
+          : appName.length > 16
+            ? `Uninstall ${appName.slice(0, 15).trimEnd()}…`
+            : `Uninstall ${appName}…`
+      );
     }
   }
 
