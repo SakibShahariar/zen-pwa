@@ -517,3 +517,66 @@
   color: inherit !important;
   background: transparent !important;
 }
+
+/* Compact horizontal navigation toolbar inside the app menu. */
+:root[taskbartab] #zen-pwa-tools-popup {
+  display: grid !important;
+  grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+  grid-auto-flow: row !important;
+  align-items: stretch !important;
+}
+
+:root[taskbartab] #zen-pwa-tools-popup > .zen-pwa-app-info,
+:root[taskbartab] #zen-pwa-tools-popup > menuseparator,
+:root[taskbartab] #zen-pwa-tools-popup > .zen-pwa-tools-menuitem:not(.zen-pwa-tools-menuitem-back):not(.zen-pwa-tools-menuitem-forward):not(.zen-pwa-tools-menuitem-reload),
+:root[taskbartab] #zen-pwa-tools-popup > .zen-pwa-tools-menuitem-settings {
+  grid-column: 1 / -1 !important;
+}
+
+:root[taskbartab] #zen-pwa-tools-popup > .zen-pwa-tools-menuitem-back,
+:root[taskbartab] #zen-pwa-tools-popup > .zen-pwa-tools-menuitem-forward,
+:root[taskbartab] #zen-pwa-tools-popup > .zen-pwa-tools-menuitem-reload {
+  display: flex !important;
+  grid-column: auto !important;
+  align-items: center !important;
+  justify-content: center !important;
+  width: auto !important;
+  min-width: 0 !important;
+  min-height: 44px !important;
+  height: 44px !important;
+  margin: 2px !important;
+  padding: 0 !important;
+  border-radius: 9px !important;
+}
+
+:root[taskbartab] #zen-pwa-tools-popup > .zen-pwa-tools-menuitem-back::before,
+:root[taskbartab] #zen-pwa-tools-popup > .zen-pwa-tools-menuitem-forward::before,
+:root[taskbartab] #zen-pwa-tools-popup > .zen-pwa-tools-menuitem-reload::before {
+  position: static !important;
+  flex: 0 0 20px !important;
+  width: 20px !important;
+  height: 20px !important;
+  margin: 0 !important;
+  transform: none !important;
+  mask-size: 20px 20px !important;
+  opacity: 1 !important;
+}
+
+:root[taskbartab] #zen-pwa-tools-popup > .zen-pwa-tools-menuitem-back .menu-text,
+:root[taskbartab] #zen-pwa-tools-popup > .zen-pwa-tools-menuitem-forward .menu-text,
+:root[taskbartab] #zen-pwa-tools-popup > .zen-pwa-tools-menuitem-reload .menu-text {
+  display: none !important;
+}
+
+:root[taskbartab] #zen-pwa-tools-popup > .zen-pwa-tools-menuitem-back:hover,
+:root[taskbartab] #zen-pwa-tools-popup > .zen-pwa-tools-menuitem-forward:hover,
+:root[taskbartab] #zen-pwa-tools-popup > .zen-pwa-tools-menuitem-reload:hover {
+  background: var(--panel-item-hover-bgcolor, color-mix(in srgb, currentColor 9%, transparent)) !important;
+}
+
+:root[taskbartab] #zen-pwa-tools-popup > .zen-pwa-tools-menuitem-back:focus-visible,
+:root[taskbartab] #zen-pwa-tools-popup > .zen-pwa-tools-menuitem-forward:focus-visible,
+:root[taskbartab] #zen-pwa-tools-popup > .zen-pwa-tools-menuitem-reload:focus-visible {
+  outline: 2px solid var(--zen-primary-color, var(--focus-outline-color, currentColor)) !important;
+  outline-offset: -2px !important;
+}
