@@ -32,6 +32,8 @@
   let reloadMenuItem = null;
   let copyURLMenuItem = null;
   let appInfoMenuItem = null;
+  let connectionStatusMenuItem = null;
+  let copyOriginMenuItem = null;
   let openWindowMenuItem = null;
   let sitePermissionsMenuItem = null;
   let downloadsMenuItem = null;
@@ -83,6 +85,46 @@
       // throws NS_ERROR_FAILURE. The app header can safely omit the host.
       return "";
     }
+  }
+
+  function currentWebOrigin() {
+    try {
+      const spec = gBrowser?.selectedBrowser?.currentURI?.spec;
+      if (!spec) return null;
+      const url = new URL(spec);
+      return ["http:", "https:"].includes(url.protocol) ? url.origin : null;
+    } catch { return null; }
+  }
+
+  function copySiteOrigin() {
+    const origin = currentWebOrigin();
+    if (!origin) return;
+    try {
+      Cc["@mozilla.org/widget/clipboardhelper;1"]
+        .getService(Ci.nsIClipboardHelper)
+        .copyString(origin);
+      showCopyToast("Site address copied");
+    } catch (error) {
+      console.error("Zen PWA: failed to copy site address", error);
+      showCopyToast("Couldn't copy site address", true);
+    }
+  }
+
+  function updateConnectionStatus() {
+    if (!connectionStatusMenuItem) return;
+    const uri = gBrowser?.selectedBrowser?.currentURI;
+    const scheme = uri?.scheme;
+    let label = "Connection status unavailable";
+    let tooltip = "The current page does not expose a verifiable HTTP connection state.";
+    if (scheme === "https") {
+      label = "HTTPS connection";
+      tooltip = "This page is loaded over HTTPS. The browser handles certificate validation.";
+    } else if (scheme === "http") {
+      label = "Not secure · HTTP";
+      tooltip = "This page is loaded over unencrypted HTTP.";
+    }
+    connectionStatusMenuItem.setAttribute("label", label);
+    connectionStatusMenuItem.setAttribute("tooltiptext", tooltip);
   }
   function getAppIdentity() {
     if (appIdentity) return appIdentity;
@@ -583,7 +625,11 @@
   function updateToolsMenu() {
     const browser = gBrowser?.selectedBrowser;
     const navigation = browser?.webNavigation;
+    const appName = appOverride?.name || shortAppName(initialAppTitle) || "Web app";
+    appInfoMenuItem?.setAttribute("label", appName);
     appInfoMenuItem?.setAttribute("acceltext", currentWebHost());
+    updateConnectionStatus();
+    if (copyOriginMenuItem) copyOriginMenuItem.disabled = !currentWebOrigin();
     if (backMenuItem) backMenuItem.disabled = !navigation?.canGoBack;
     if (forwardMenuItem) forwardMenuItem.disabled = !navigation?.canGoForward;
 
@@ -716,6 +762,10 @@
     appInfo.setAttribute("label", "App info");
     appInfo.setAttribute("acceltext", currentWebHost());
     appInfoMenuItem = appInfo;
+    connectionStatusMenuItem = document.createXULElement("menuitem");
+    connectionStatusMenuItem.className = "zen-pwa-connection-status";
+    connectionStatusMenuItem.disabled = true;
+    copyOriginMenuItem = createToolsMenuItem("Copy Site Address", "copy-origin", copySiteOrigin);
 
     sitePermissionsMenuItem = createToolsMenuItem("Site Permissions…", "permissions", openSitePermissions);
     downloadsMenuItem = createToolsMenuItem("Downloads", "downloads", openDownloads);
@@ -726,6 +776,8 @@
     uninstallMenuItem.disabled = !findTaskbarLauncher();
 
     toolsPopup.appendChild(appInfo);
+    toolsPopup.appendChild(connectionStatusMenuItem);
+    toolsPopup.appendChild(copyOriginMenuItem);
     toolsPopup.appendChild(document.createXULElement("menuseparator"));
     toolsPopup.appendChild(navigationRow);
     toolsPopup.appendChild(document.createXULElement("menuseparator"));
@@ -970,6 +1022,8 @@
     reloadMenuItem = null;
     copyURLMenuItem = null;
     appInfoMenuItem = null;
+    connectionStatusMenuItem = null;
+    copyOriginMenuItem = null;
     openWindowMenuItem = null;
     sitePermissionsMenuItem = null;
     appNameMenuItem = null;
