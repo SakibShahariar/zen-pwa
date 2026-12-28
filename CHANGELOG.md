@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.12.19 — 2026-12-29
+
+- Publish the accumulated 0.12.3–0.12.18 improvements through Sine with refreshed update metadata. Includes the redesigned Tools menu, in-app Site Permissions, compact navigation controls, app-aware uninstall labels, and clearer PWA manifest diagnostics. No additional runtime behavior change beyond the already documented 0.12.18 code.
+
 Notable changes to Zen PWA, newest first. Versions follow semantic versioning: minor bumps add features, patch bumps are fixes and polish. The mod is pre-1.0 and still evolving quickly. Early entries were reconstructed from commit history when this file was created on 2026-12-07, so many share that date.
 
 ## 0.12.18 — 2026-12-07
