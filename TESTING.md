@@ -10,6 +10,9 @@ Manual checklist for Taskbar Tab windows. Test with at least one Taskbar Tab win
 - [ ] Minimize, maximize/restore, and close all work.
 - [ ] Long titles truncate instead of pushing the controls out of view, and the headerbar remains usable at narrow window widths.
 - [ ] The Tools menu opens compactly, with accent icons and hover washes, neutral labels/separators, and the site host right-aligned on the App info row.
+- [ ] The identity row shows the saved app name or initial page title, plus the current site host.
+- [ ] The connection row says “HTTPS connection” for HTTPS, “Not secure · HTTP” for HTTP, and makes no connection claim for internal pages.
+- [ ] Copy Site Address copies only the current origin (scheme and host); Copy URL still copies the full page URL.
 - [ ] The navigation row changes Reload to Stop while a page is loading; Stop cancels the load. Back/Forward disable without history.
 - [ ] The headerbar shows a loading indicator during navigation and removes it when loading finishes.
 - [ ] `Ctrl+L` copies the current URL and shows the copy confirmation toast.
