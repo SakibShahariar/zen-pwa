@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.13.0 — 2026-12-29
+
+- Enrich the Tools menu app identity with the current app name and host.
+- Show a precise HTTPS/HTTP connection indicator without making broader site-security claims.
+- Add Copy Site Address for copying the current origin separately from the full page URL.
+
 ## 0.12.19 — 2026-12-29
 
 - Publish the accumulated 0.12.3–0.12.18 improvements through Sine with refreshed update metadata. Includes the redesigned Tools menu, in-app Site Permissions, compact navigation controls, app-aware uninstall labels, and clearer PWA manifest diagnostics. No additional runtime behavior change beyond the already documented 0.12.18 code.
