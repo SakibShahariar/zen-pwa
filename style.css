@@ -459,14 +459,18 @@
   color: var(--arrowpanel-color, var(--toolbar-color, currentColor)) !important;
 }
 
-/* Submenu arrows are image-backed XUL nodes, so color alone does not tint them.
-   Expose the SVG's context-fill and feed it the same active foreground. */
+/* The native submenu indicator is an image-backed XUL node and can retain
+   Zen's accent/on-primary tint. Replace its image with a mask so it uses the
+   same foreground color as the hovered menu label. */
 :root[taskbartab] #zen-pwa-tools-popup .zen-pwa-tools-menuitem:hover .menu-right,
 :root[taskbartab] #zen-pwa-tools-popup .zen-pwa-tools-menuitem[_moz-menuactive="true"] .menu-right {
-  -moz-context-properties: fill, fill-opacity, stroke !important;
-  fill: var(--arrowpanel-color, var(--toolbar-color, currentColor)) !important;
-  fill-opacity: 1 !important;
-  stroke: var(--arrowpanel-color, var(--toolbar-color, currentColor)) !important;
+  list-style-image: none !important;
+  width: 16px !important;
+  min-width: 16px !important;
+  height: 16px !important;
+  background-color: var(--arrowpanel-color, var(--toolbar-color, currentColor)) !important;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='m6 3 5 5-5 5' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / 16px 16px no-repeat !important;
+  opacity: 1 !important;
 }
 
 :root[taskbartab] #zen-pwa-tools-popup .zen-pwa-tools-menuitem:active {
