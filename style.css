@@ -440,7 +440,7 @@
 
 :root[taskbartab] #zen-pwa-tools-popup .zen-pwa-tools-menuitem:hover,
 :root[taskbartab] #zen-pwa-tools-popup .zen-pwa-tools-menuitem[_moz-menuactive="true"] {
-  color: var(--zen-primary-color-foreground, var(--toolbar-color, currentColor)) !important;
+  color: var(--zen-colors-primary-foreground, var(--toolbar-color, currentColor)) !important;
   background: var(--zen-primary-color, AccentColor) !important;
 }
 
@@ -449,13 +449,13 @@
 :root[taskbartab] #zen-pwa-tools-popup .zen-pwa-tools-menuitem:hover .menu-accel,
 :root[taskbartab] #zen-pwa-tools-popup .zen-pwa-tools-menuitem[_moz-menuactive="true"] .menu-text,
 :root[taskbartab] #zen-pwa-tools-popup .zen-pwa-tools-menuitem[_moz-menuactive="true"] .menu-accel {
-  color: var(--zen-primary-color-foreground, var(--toolbar-color, currentColor)) !important;
+  color: var(--zen-colors-primary-foreground, var(--toolbar-color, currentColor)) !important;
 }
 
 /* Left-side icons are masked pseudo-elements; change only their mask paint. */
 :root[taskbartab] #zen-pwa-tools-popup .zen-pwa-tools-menuitem:hover::before,
 :root[taskbartab] #zen-pwa-tools-popup .zen-pwa-tools-menuitem[_moz-menuactive="true"]::before {
-  background-color: var(--zen-primary-color-foreground, var(--toolbar-color, currentColor)) !important;
+  background-color: var(--zen-colors-primary-foreground, var(--toolbar-color, currentColor)) !important;
 }
 
 /* Replace the image-backed submenu arrow with a mask using the same foreground. */
@@ -465,7 +465,7 @@
   width: 16px !important;
   min-width: 16px !important;
   height: 16px !important;
-  background-color: var(--zen-primary-color-foreground, var(--toolbar-color, currentColor)) !important;
+  background-color: var(--zen-colors-primary-foreground, var(--toolbar-color, currentColor)) !important;
   mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='m6 3 5 5-5 5' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / 16px 16px no-repeat !important;
   opacity: 1 !important;
 }
