@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.13.7 — 2026-12-29
+
+- Recolor the Tools menu's left-side masked icons to the on-primary foreground during pointer hover and keyboard selection, matching the row text and submenu arrow.
+
 ## 0.13.6 — 2026-12-29
 
 - Use a solid primary-color hover background in the Tools menu and a matching on-primary foreground for labels, shortcuts, and the Settings submenu arrow.
