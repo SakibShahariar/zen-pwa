@@ -6,7 +6,7 @@ A [Sine](https://github.com/CosmoCreeper/Sine) mod that turns Zen Browser's Task
 
 ## Latest release
 
-**0.13.6** — Tools-menu hover now uses a solid primary background with matching foreground contrast, including the Settings submenu arrow.
+**0.13.7** — Tools-menu hover now uses a solid primary background with matching on-primary contrast for text, left-side icons, and the Settings submenu arrow.
 
 ## Features
 
