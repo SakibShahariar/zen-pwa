@@ -459,6 +459,16 @@
   color: var(--arrowpanel-color, var(--toolbar-color, currentColor)) !important;
 }
 
+/* Submenu arrows are image-backed XUL nodes, so color alone does not tint them.
+   Expose the SVG's context-fill and feed it the same active foreground. */
+:root[taskbartab] #zen-pwa-tools-popup .zen-pwa-tools-menuitem:hover .menu-right,
+:root[taskbartab] #zen-pwa-tools-popup .zen-pwa-tools-menuitem[_moz-menuactive="true"] .menu-right {
+  -moz-context-properties: fill, fill-opacity, stroke !important;
+  fill: var(--arrowpanel-color, var(--toolbar-color, currentColor)) !important;
+  fill-opacity: 1 !important;
+  stroke: var(--arrowpanel-color, var(--toolbar-color, currentColor)) !important;
+}
+
 :root[taskbartab] #zen-pwa-tools-popup .zen-pwa-tools-menuitem:active {
   background: color-mix(in srgb, var(--zen-primary-color, AccentColor) 24%, transparent) !important;
 }
