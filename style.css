@@ -438,38 +438,25 @@
   mask-size: 16px 16px !important;
 }
 
-/* Gecko marks the active native XUL menu entry with the presence of
-   _moz-menuactive (not a guaranteed string value). Match that native state
-   as well as pointer hover so the same foreground applies to both. */
-:root[taskbartab] #zen-pwa-tools-popup :is(menu, menuitem).zen-pwa-tools-menuitem:is(:hover, [_moz-menuactive]) {
-  color: var(--zen-colors-primary-foreground, var(--toolbar-color, currentColor)) !important;
-  background: var(--zen-primary-color, AccentColor) !important;
+:root[taskbartab] #zen-pwa-tools-popup .zen-pwa-tools-menuitem:hover,
+:root[taskbartab] #zen-pwa-tools-popup .zen-pwa-tools-menuitem[_moz-menuactive="true"] {
+  color: var(--arrowpanel-color, var(--toolbar-color, currentColor)) !important;
+  background-color: color-mix(
+    in srgb,
+    var(--zen-primary-color, AccentColor) 22%,
+    var(--arrowpanel-background, transparent)
+  ) !important;
 }
 
-/* Native XUL menu labels and accelerators are direct menuitem children. */
-:root[taskbartab] #zen-pwa-tools-popup :is(menu, menuitem).zen-pwa-tools-menuitem:is(:hover, [_moz-menuactive]) > .menu-text,
-:root[taskbartab] #zen-pwa-tools-popup :is(menu, menuitem).zen-pwa-tools-menuitem:is(:hover, [_moz-menuactive]) > .menu-accel {
-  color: var(--zen-colors-primary-foreground, var(--toolbar-color, currentColor)) !important;
-}
-
-/* Left-side icons are drawn by our own mask pseudo-element. */
-:root[taskbartab] #zen-pwa-tools-popup :is(menu, menuitem).zen-pwa-tools-menuitem:is(:hover, [_moz-menuactive])::before {
-  background-color: var(--zen-colors-primary-foreground, var(--toolbar-color, currentColor)) !important;
-}
-
-/* Paint the native submenu arrow as a mask so its foreground does not
-   depend on SVG context-fill propagation through Gecko's XUL menu widget. */
-:root[taskbartab] #zen-pwa-tools-popup menu.zen-pwa-tools-menuitem-settings:is(:hover, [_moz-menuactive])::after {
-  background-image: none !important;
-  background-color: var(--zen-colors-primary-foreground, var(--toolbar-color, currentColor)) !important;
-  -moz-context-properties: none !important;
-  mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='m6 3 5 5-5 5' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") !important;
-  mask-position: center !important;
-  mask-repeat: no-repeat !important;
-  mask-size: 16px 16px !important;
-  width: 16px !important;
-  height: 16px !important;
-  opacity: 1 !important;
+/* XUL paints the visible label in an inner node. Keep it synchronized with
+   the row's foreground during both pointer hover and keyboard menu selection. */
+:root[taskbartab] #zen-pwa-tools-popup .zen-pwa-tools-menuitem:hover .menu-text,
+:root[taskbartab] #zen-pwa-tools-popup .zen-pwa-tools-menuitem:hover .menu-accel,
+:root[taskbartab] #zen-pwa-tools-popup .zen-pwa-tools-menuitem:hover .menu-right,
+:root[taskbartab] #zen-pwa-tools-popup .zen-pwa-tools-menuitem[_moz-menuactive="true"] .menu-text,
+:root[taskbartab] #zen-pwa-tools-popup .zen-pwa-tools-menuitem[_moz-menuactive="true"] .menu-accel,
+:root[taskbartab] #zen-pwa-tools-popup .zen-pwa-tools-menuitem[_moz-menuactive="true"] .menu-right {
+  color: var(--arrowpanel-color, var(--toolbar-color, currentColor)) !important;
 }
 
 :root[taskbartab] #zen-pwa-tools-popup .zen-pwa-tools-menuitem:active {
