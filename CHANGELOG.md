@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.13.3 — 2026-12-29
+
+- Tint the image-backed Settings submenu arrow with the same readable foreground used by the Tools menu hover and keyboard-active states.
+
 ## 0.13.2 — 2026-12-29
 
 - Fix poor hover contrast in the three-dot Tools menu by strengthening the accent-tinted row background and explicitly applying the readable active foreground to XUL label, shortcut, and submenu-arrow nodes. Styling remains scoped to the Taskbar Tab Tools popup.
