@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.13.2 — 2026-12-29
+
+- Fix poor hover contrast in the three-dot Tools menu by strengthening the accent-tinted row background and explicitly applying the readable active foreground to XUL label, shortcut, and submenu-arrow nodes. Styling remains scoped to the Taskbar Tab Tools popup.
+
 ## 0.13.1 — 2026-12-29
 
 - Route modified clicks (Ctrl/Meta/Shift/Alt/middle via `click` or `auxclick`) on same-origin links to a regular Zen window; a click is no longer swallowed when no regular window can be created.
