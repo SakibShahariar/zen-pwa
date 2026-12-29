@@ -457,10 +457,19 @@
   background-color: var(--zen-colors-primary-foreground, var(--toolbar-color, currentColor)) !important;
 }
 
-/* Gecko draws a submenu arrow on menu::after, not a .menu-right child. */
+/* Paint the native submenu arrow as a mask so its foreground does not
+   depend on SVG context-fill propagation through Gecko's XUL menu widget. */
 :root[taskbartab] #zen-pwa-tools-popup menu.zen-pwa-tools-menuitem-settings:is(:hover, [_moz-menuactive])::after {
-  fill: var(--zen-colors-primary-foreground, var(--toolbar-color, currentColor)) !important;
-  fill-opacity: 1 !important;
+  background-image: none !important;
+  background-color: var(--zen-colors-primary-foreground, var(--toolbar-color, currentColor)) !important;
+  -moz-context-properties: none !important;
+  mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='m6 3 5 5-5 5' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") !important;
+  mask-position: center !important;
+  mask-repeat: no-repeat !important;
+  mask-size: 16px 16px !important;
+  width: 16px !important;
+  height: 16px !important;
+  opacity: 1 !important;
 }
 
 :root[taskbartab] #zen-pwa-tools-popup .zen-pwa-tools-menuitem:active {
