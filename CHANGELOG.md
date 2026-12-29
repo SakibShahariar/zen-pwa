@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.13.10 — 2026-12-29
+
+- Fix Tools-menu hover foregrounds by using Zen's actual `--zen-colors-primary-foreground` token for labels, left icons, and the submenu arrow.
+
 ## 0.13.9 — 2026-12-29
 
 - Refresh Sine update metadata after confirming the updater gates updates on a strictly newer `updatedAt` timestamp; no runtime code changes.
