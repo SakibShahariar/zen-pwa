@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.13.14 — 2026-12-29
+
+- Use the solid Zen primary color for Tools-menu hover, keyboard-active, and pressed rows, with the on-primary foreground applied to labels and masked icons.
+
+
 ## 0.13.13 — 2026-12-29
 
 - Restore the original Tools-menu hover treatment from the first contrast fix: a 22% primary-accent tint with the normal arrow-panel foreground. Remove the later solid-primary/on-primary overrides.
