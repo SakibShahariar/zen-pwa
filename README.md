@@ -6,7 +6,7 @@ A [Sine](https://github.com/CosmoCreeper/Sine) mod that turns Zen Browser's Task
 
 ## Latest release
 
-**0.13.13** — Restore the original accent-tinted Tools-menu hover colors.
+**0.13.14** — Use the solid primary color for Tools-menu hover with on-primary foreground contrast.
 
 ## Features
 
@@ -62,7 +62,7 @@ The full contributor checklist lives in [TESTING.md](TESTING.md). Something wron
 
 ## Recent changes
 
-Latest release: **0.13.13**. See [CHANGELOG.md](CHANGELOG.md).
+Latest release: **0.13.14**. See [CHANGELOG.md](CHANGELOG.md).
 
 ## License
 
