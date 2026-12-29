@@ -440,27 +440,29 @@
 
 :root[taskbartab] #zen-pwa-tools-popup .zen-pwa-tools-menuitem:hover,
 :root[taskbartab] #zen-pwa-tools-popup .zen-pwa-tools-menuitem[_moz-menuactive="true"] {
-  color: var(--arrowpanel-color, var(--toolbar-color, currentColor)) !important;
-  background-color: color-mix(
-    in srgb,
-    var(--zen-primary-color, AccentColor) 22%,
-    var(--arrowpanel-background, transparent)
-  ) !important;
+  color: var(--zen-colors-primary-foreground, white) !important;
+  background-color: var(--zen-primary-color, AccentColor) !important;
 }
 
-/* XUL paints the visible label in an inner node. Keep it synchronized with
-   the row's foreground during both pointer hover and keyboard menu selection. */
+/* XUL paints labels and masked icons in separate internal nodes. Keep every
+   foreground element on the primary background using Zen's on-primary token. */
 :root[taskbartab] #zen-pwa-tools-popup .zen-pwa-tools-menuitem:hover .menu-text,
 :root[taskbartab] #zen-pwa-tools-popup .zen-pwa-tools-menuitem:hover .menu-accel,
 :root[taskbartab] #zen-pwa-tools-popup .zen-pwa-tools-menuitem:hover .menu-right,
 :root[taskbartab] #zen-pwa-tools-popup .zen-pwa-tools-menuitem[_moz-menuactive="true"] .menu-text,
 :root[taskbartab] #zen-pwa-tools-popup .zen-pwa-tools-menuitem[_moz-menuactive="true"] .menu-accel,
 :root[taskbartab] #zen-pwa-tools-popup .zen-pwa-tools-menuitem[_moz-menuactive="true"] .menu-right {
-  color: var(--arrowpanel-color, var(--toolbar-color, currentColor)) !important;
+  color: var(--zen-colors-primary-foreground, white) !important;
+}
+
+:root[taskbartab] #zen-pwa-tools-popup .zen-pwa-tools-menuitem:hover::before,
+:root[taskbartab] #zen-pwa-tools-popup .zen-pwa-tools-menuitem[_moz-menuactive="true"]::before {
+  background-color: var(--zen-colors-primary-foreground, white) !important;
 }
 
 :root[taskbartab] #zen-pwa-tools-popup .zen-pwa-tools-menuitem:active {
-  background: color-mix(in srgb, var(--zen-primary-color, AccentColor) 24%, transparent) !important;
+  color: var(--zen-colors-primary-foreground, white) !important;
+  background: var(--zen-primary-color, AccentColor) !important;
 }
 
 :root[taskbartab] #zen-pwa-tools-popup menuseparator {
