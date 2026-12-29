@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.13.4 — 2026-12-29
+
+- Replace the image-backed submenu indicator on hover/keyboard selection with a theme-foreground mask, preventing it from retaining Zen's primary/on-primary tint.
+
+
 ## 0.13.3 — 2026-12-29
 
 - Tint the image-backed Settings submenu arrow with the same readable foreground used by the Tools menu hover and keyboard-active states.
