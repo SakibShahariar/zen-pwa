@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.13.13 — 2026-12-29
+
+- Restore the original Tools-menu hover treatment from the first contrast fix: a 22% primary-accent tint with the normal arrow-panel foreground. Remove the later solid-primary/on-primary overrides.
+
+
 ## 0.13.12 — 2026-12-29
 
 - Make the Settings submenu arrow use an explicit foreground-colored mask instead of relying on Gecko SVG context-fill propagation.
