@@ -451,6 +451,13 @@
 :root[taskbartab] #zen-pwa-tools-popup .zen-pwa-tools-menuitem:hover .menu-right,
 :root[taskbartab] #zen-pwa-tools-popup .zen-pwa-tools-menuitem[_moz-menuactive="true"] .menu-text,
 :root[taskbartab] #zen-pwa-tools-popup .zen-pwa-tools-menuitem[_moz-menuactive="true"] .menu-accel,
+/* The left-side menu glyphs are masked pseudo-elements, so recolor them
+   explicitly rather than relying on the XUL row's inherited text color. */
+:root[taskbartab] #zen-pwa-tools-popup .zen-pwa-tools-menuitem:hover::before,
+:root[taskbartab] #zen-pwa-tools-popup .zen-pwa-tools-menuitem[_moz-menuactive="true"]::before {
+  background-color: var(--zen-primary-color-foreground, var(--toolbar-color, currentColor)) !important;
+}
+
 :root[taskbartab] #zen-pwa-tools-popup .zen-pwa-tools-menuitem[_moz-menuactive="true"] .menu-right {
   color: var(--zen-primary-color-foreground, var(--toolbar-color, currentColor)) !important;
 }
