@@ -58,7 +58,7 @@ The full contributor checklist lives in [TESTING.md](TESTING.md). Something wron
 
 ## Recent changes
 
-Latest release: **0.13.2**. See [CHANGELOG.md](CHANGELOG.md).
+Latest release: **0.13.3**. See [CHANGELOG.md](CHANGELOG.md).
 
 ## License
 
