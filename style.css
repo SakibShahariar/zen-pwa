@@ -441,7 +441,22 @@
 :root[taskbartab] #zen-pwa-tools-popup .zen-pwa-tools-menuitem:hover,
 :root[taskbartab] #zen-pwa-tools-popup .zen-pwa-tools-menuitem[_moz-menuactive="true"] {
   color: var(--arrowpanel-color, var(--toolbar-color, currentColor)) !important;
-  background: color-mix(in srgb, var(--zen-primary-color, AccentColor) 14%, transparent) !important;
+  background-color: color-mix(
+    in srgb,
+    var(--zen-primary-color, AccentColor) 22%,
+    var(--arrowpanel-background, transparent)
+  ) !important;
+}
+
+/* XUL paints the visible label in an inner node. Keep it synchronized with
+   the row's foreground during both pointer hover and keyboard menu selection. */
+:root[taskbartab] #zen-pwa-tools-popup .zen-pwa-tools-menuitem:hover .menu-text,
+:root[taskbartab] #zen-pwa-tools-popup .zen-pwa-tools-menuitem:hover .menu-accel,
+:root[taskbartab] #zen-pwa-tools-popup .zen-pwa-tools-menuitem:hover .menu-right,
+:root[taskbartab] #zen-pwa-tools-popup .zen-pwa-tools-menuitem[_moz-menuactive="true"] .menu-text,
+:root[taskbartab] #zen-pwa-tools-popup .zen-pwa-tools-menuitem[_moz-menuactive="true"] .menu-accel,
+:root[taskbartab] #zen-pwa-tools-popup .zen-pwa-tools-menuitem[_moz-menuactive="true"] .menu-right {
+  color: var(--arrowpanel-color, var(--toolbar-color, currentColor)) !important;
 }
 
 :root[taskbartab] #zen-pwa-tools-popup .zen-pwa-tools-menuitem:active {
