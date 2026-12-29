@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.13.12 — 2026-12-29
+
+- Make the Settings submenu arrow use an explicit foreground-colored mask instead of relying on Gecko SVG context-fill propagation.
+
 ## 0.13.11 — 2026-12-29
 
 - Fix native Tools-menu hover states by matching Gecko's `_moz-menuactive` attribute and recoloring the actual `menu::after` submenu arrow instead of a nonexistent `.menu-right` node.
