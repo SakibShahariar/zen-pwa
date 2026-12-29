@@ -444,26 +444,21 @@
   background: var(--zen-primary-color, AccentColor) !important;
 }
 
-/* Keep every XUL-rendered child, including the submenu indicator, on the
-   primary hover background's foreground color. */
+/* Keep XUL-rendered labels and shortcuts readable on the primary background. */
 :root[taskbartab] #zen-pwa-tools-popup .zen-pwa-tools-menuitem:hover .menu-text,
 :root[taskbartab] #zen-pwa-tools-popup .zen-pwa-tools-menuitem:hover .menu-accel,
-:root[taskbartab] #zen-pwa-tools-popup .zen-pwa-tools-menuitem:hover .menu-right,
 :root[taskbartab] #zen-pwa-tools-popup .zen-pwa-tools-menuitem[_moz-menuactive="true"] .menu-text,
-:root[taskbartab] #zen-pwa-tools-popup .zen-pwa-tools-menuitem[_moz-menuactive="true"] .menu-accel,
-/* The left-side menu glyphs are masked pseudo-elements, so recolor them
-   explicitly rather than relying on the XUL row's inherited text color. */
+:root[taskbartab] #zen-pwa-tools-popup .zen-pwa-tools-menuitem[_moz-menuactive="true"] .menu-accel {
+  color: var(--zen-primary-color-foreground, var(--toolbar-color, currentColor)) !important;
+}
+
+/* Left-side icons are masked pseudo-elements; change only their mask paint. */
 :root[taskbartab] #zen-pwa-tools-popup .zen-pwa-tools-menuitem:hover::before,
 :root[taskbartab] #zen-pwa-tools-popup .zen-pwa-tools-menuitem[_moz-menuactive="true"]::before {
   background-color: var(--zen-primary-color-foreground, var(--toolbar-color, currentColor)) !important;
 }
 
-:root[taskbartab] #zen-pwa-tools-popup .zen-pwa-tools-menuitem[_moz-menuactive="true"] .menu-right {
-  color: var(--zen-primary-color-foreground, var(--toolbar-color, currentColor)) !important;
-}
-
-/* Use a mask for the image-backed XUL submenu arrow so its tint follows
-   the same on-primary foreground as the hovered row. */
+/* Replace the image-backed submenu arrow with a mask using the same foreground. */
 :root[taskbartab] #zen-pwa-tools-popup .zen-pwa-tools-menuitem:hover .menu-right,
 :root[taskbartab] #zen-pwa-tools-popup .zen-pwa-tools-menuitem[_moz-menuactive="true"] .menu-right {
   list-style-image: none !important;
