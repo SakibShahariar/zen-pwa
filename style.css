@@ -438,36 +438,29 @@
   mask-size: 16px 16px !important;
 }
 
-:root[taskbartab] #zen-pwa-tools-popup .zen-pwa-tools-menuitem:hover,
-:root[taskbartab] #zen-pwa-tools-popup .zen-pwa-tools-menuitem[_moz-menuactive="true"] {
+/* Gecko marks the active native XUL menu entry with the presence of
+   _moz-menuactive (not a guaranteed string value). Match that native state
+   as well as pointer hover so the same foreground applies to both. */
+:root[taskbartab] #zen-pwa-tools-popup :is(menu, menuitem).zen-pwa-tools-menuitem:is(:hover, [_moz-menuactive]) {
   color: var(--zen-colors-primary-foreground, var(--toolbar-color, currentColor)) !important;
   background: var(--zen-primary-color, AccentColor) !important;
 }
 
-/* Keep XUL-rendered labels and shortcuts readable on the primary background. */
-:root[taskbartab] #zen-pwa-tools-popup .zen-pwa-tools-menuitem:hover .menu-text,
-:root[taskbartab] #zen-pwa-tools-popup .zen-pwa-tools-menuitem:hover .menu-accel,
-:root[taskbartab] #zen-pwa-tools-popup .zen-pwa-tools-menuitem[_moz-menuactive="true"] .menu-text,
-:root[taskbartab] #zen-pwa-tools-popup .zen-pwa-tools-menuitem[_moz-menuactive="true"] .menu-accel {
+/* Native XUL menu labels and accelerators are direct menuitem children. */
+:root[taskbartab] #zen-pwa-tools-popup :is(menu, menuitem).zen-pwa-tools-menuitem:is(:hover, [_moz-menuactive]) > .menu-text,
+:root[taskbartab] #zen-pwa-tools-popup :is(menu, menuitem).zen-pwa-tools-menuitem:is(:hover, [_moz-menuactive]) > .menu-accel {
   color: var(--zen-colors-primary-foreground, var(--toolbar-color, currentColor)) !important;
 }
 
-/* Left-side icons are masked pseudo-elements; change only their mask paint. */
-:root[taskbartab] #zen-pwa-tools-popup .zen-pwa-tools-menuitem:hover::before,
-:root[taskbartab] #zen-pwa-tools-popup .zen-pwa-tools-menuitem[_moz-menuactive="true"]::before {
+/* Left-side icons are drawn by our own mask pseudo-element. */
+:root[taskbartab] #zen-pwa-tools-popup :is(menu, menuitem).zen-pwa-tools-menuitem:is(:hover, [_moz-menuactive])::before {
   background-color: var(--zen-colors-primary-foreground, var(--toolbar-color, currentColor)) !important;
 }
 
-/* Replace the image-backed submenu arrow with a mask using the same foreground. */
-:root[taskbartab] #zen-pwa-tools-popup .zen-pwa-tools-menuitem:hover .menu-right,
-:root[taskbartab] #zen-pwa-tools-popup .zen-pwa-tools-menuitem[_moz-menuactive="true"] .menu-right {
-  list-style-image: none !important;
-  width: 16px !important;
-  min-width: 16px !important;
-  height: 16px !important;
-  background-color: var(--zen-colors-primary-foreground, var(--toolbar-color, currentColor)) !important;
-  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='m6 3 5 5-5 5' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / 16px 16px no-repeat !important;
-  opacity: 1 !important;
+/* Gecko draws a submenu arrow on menu::after, not a .menu-right child. */
+:root[taskbartab] #zen-pwa-tools-popup menu.zen-pwa-tools-menuitem-settings:is(:hover, [_moz-menuactive])::after {
+  fill: var(--zen-colors-primary-foreground, var(--toolbar-color, currentColor)) !important;
+  fill-opacity: 1 !important;
 }
 
 :root[taskbartab] #zen-pwa-tools-popup .zen-pwa-tools-menuitem:active {
