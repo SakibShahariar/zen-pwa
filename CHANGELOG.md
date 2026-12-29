@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.13.8 — 2026-12-29
+
+- Repair the Tools-menu hover selector block and isolate icon recoloring so only masked glyphs change color; no icon styling is applied behind labels.
+
 ## 0.13.7 — 2026-12-29
 
 - Recolor the Tools menu's left-side masked icons to the on-primary foreground during pointer hover and keyboard selection, matching the row text and submenu arrow.
