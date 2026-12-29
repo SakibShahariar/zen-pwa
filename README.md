@@ -6,7 +6,7 @@ A [Sine](https://github.com/CosmoCreeper/Sine) mod that turns Zen Browser's Task
 
 ## Latest release
 
-**0.13.8** — Repair Tools-menu hover styling and keep left-icon recoloring isolated from text and row backgrounds.
+**0.13.9** — Refresh Sine update metadata; includes the 0.13.8 Tools-menu hover selector repair.
 
 ## Features
 
@@ -62,7 +62,7 @@ The full contributor checklist lives in [TESTING.md](TESTING.md). Something wron
 
 ## Recent changes
 
-Latest release: **0.13.5**. See [CHANGELOG.md](CHANGELOG.md).
+Latest release: **0.13.9**. See [CHANGELOG.md](CHANGELOG.md).
 
 ## License
 
