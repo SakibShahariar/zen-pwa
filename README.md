@@ -6,7 +6,7 @@ A [Sine](https://github.com/CosmoCreeper/Sine) mod that turns Zen Browser's Task
 
 ## Latest release
 
-**0.13.10** — Fix Tools-menu hover text and icon colors using Zen's actual primary-foreground theme token.
+**0.13.11** — Fix native Tools-menu hover state matching and the actual XUL submenu-arrow pseudo-element.
 
 ## Features
 
@@ -62,7 +62,7 @@ The full contributor checklist lives in [TESTING.md](TESTING.md). Something wron
 
 ## Recent changes
 
-Latest release: **0.13.10**. See [CHANGELOG.md](CHANGELOG.md).
+Latest release: **0.13.11**. See [CHANGELOG.md](CHANGELOG.md).
 
 ## License
 
