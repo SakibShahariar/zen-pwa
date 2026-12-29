@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.13.11 — 2026-12-29
+
+- Fix native Tools-menu hover states by matching Gecko's `_moz-menuactive` attribute and recoloring the actual `menu::after` submenu arrow instead of a nonexistent `.menu-right` node.
+
 ## 0.13.10 — 2026-12-29
 
 - Fix Tools-menu hover foregrounds by using Zen's actual `--zen-colors-primary-foreground` token for labels, left icons, and the submenu arrow.
