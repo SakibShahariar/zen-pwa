@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.13.6 — 2026-12-29
+
+- Use a solid primary-color hover background in the Tools menu and a matching on-primary foreground for labels, shortcuts, and the Settings submenu arrow.
+
 ## 0.13.5 — 2026-12-29
 
 - Fix the Settings submenu arrow retaining Zen's on-primary hover tint by painting the masked indicator with the toolbar foreground instead of the active arrow-panel color.
