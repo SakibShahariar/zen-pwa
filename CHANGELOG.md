@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.13.5 — 2026-12-29
+
+- Fix the Settings submenu arrow retaining Zen's on-primary hover tint by painting the masked indicator with the toolbar foreground instead of the active arrow-panel color.
+
 ## 0.13.4 — 2026-12-29
 
 - Replace the image-backed submenu indicator on hover/keyboard selection with a theme-foreground mask, preventing it from retaining Zen's primary/on-primary tint.
