@@ -1,0 +1,11 @@
+{
+  "name": "zen-pwa",
+  "private": true,
+  "description": "Sine mod; automated tests use Node builtins only (see docs/testing/test-coverage-audit.md). No runtime dependencies.",
+  "scripts": {
+    "test": "node --test tests/*.test.js"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

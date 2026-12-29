@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.13.1 — 2026-12-29
+
+- Route modified clicks (Ctrl/Meta/Shift/Alt/middle via `click` or `auxclick`) on same-origin links to a regular Zen window; a click is no longer swallowed when no regular window can be created.
+- Ignore stale Web App Manifest results after navigation or document replacement, on both success and error paths.
+- Normalize `XDG_DATA_HOME`: empty, whitespace, relative, and tilde values fall back to `~/.local/share`; a valid custom path no longer requires the `Home` directory service.
+- Make Linux launcher removal resilient: unreadable or malformed `.desktop` files no longer abort discovery, candidates are deduplicated and revalidated before deletion, deletion failures are isolated and named in the report, and the window only closes after complete removal while still a Taskbar Tab window.
+- Bound new regular-window startup observers with target-close handling and a timeout, and contain observer/open failures so they cannot leak or break teardown.
+- Add an automated mock-harness test suite (`npm test`, Node builtins only) and a test coverage audit (`docs/testing/test-coverage-audit.md`).
+
 ## 0.13.0 — 2026-12-29
 
 - Enrich the Tools menu app identity with the current app name and host.

@@ -10,7 +10,7 @@ A [Sine](https://github.com/CosmoCreeper/Sine) mod that turns Zen Browser's Task
 - Compact Tools menu with app identity, current site host, connection status, copyable site origin, navigation row, Copy URL, permissions, downloads, manifest check, uninstall, and Settings
 - Keyboard shortcuts: `Ctrl`+`L` copy URL, `Alt`+arrows for history, reload/`F5`, `Ctrl`+`Shift`+`R` hard reload, `Esc` to stop
 - Custom app name and icon per app, saved in your profile
-- External and `target="_blank"` links open in a regular Zen window; same-origin links stay in-app
+- External, `target="_blank"`, and modified (Ctrl/Meta/Shift/Alt/middle) links open in a regular Zen window; plain same-origin links stay in-app
 - **Open in Zen Window** from the page context menu
 - Plain-language manifest check (`Manifest: detected`, `incomplete`, `not found`, …)
 - Linux uninstall labeled with the short app name (“Uninstall kisskh…”)
@@ -58,7 +58,7 @@ The full contributor checklist lives in [TESTING.md](TESTING.md). Something wron
 
 ## Recent changes
 
-Latest release: **0.13.0**. See [CHANGELOG.md](CHANGELOG.md).
+Latest release: **0.13.1**. See [CHANGELOG.md](CHANGELOG.md).
 
 ## License
 

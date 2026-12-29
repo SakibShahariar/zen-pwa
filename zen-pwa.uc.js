@@ -67,6 +67,11 @@
   };
 
   const newWindowObservers = new Set();
+  // Bound on how long a pending new-window startup observer may live. The
+  // target-close path below cleans up promptly in the common cases; this
+  // timeout is the backstop for a startup notification that never arrives.
+  const NEW_WINDOW_STARTUP_TIMEOUT_MS = 30000;
+  let lastRoutedLinkActivation = null;
   const isTaskbarTab = () => root.hasAttribute("taskbartab");
 
   function currentWebURL() {
@@ -221,19 +226,40 @@
     return null;
   }
 
+  // Returns true when routing started (tab opened now, or will open when the
+  // new window finishes startup), false when no regular window could be
+  // created/opened. Callers that suppress a default action must only do so
+  // on true, so a failed route never swallows a click.
   function openURLInRegularWindow(url) {
-    if (!isTaskbarTab() || !url || !/^https?:/i.test(url)) return;
+    if (!isTaskbarTab() || !url || !/^https?:/i.test(url)) return false;
 
-    const target = findRegularWindow();
+    let target = null;
+    try {
+      target = findRegularWindow();
+    } catch (error) {
+      console.error("Zen PWA: failed to find a regular window", error);
+      return false;
+    }
     if (target) {
-      target.openTrustedLinkIn(url, "tab");
-      target.focus();
-      return;
+      try {
+        target.openTrustedLinkIn(url, "tab");
+        target.focus();
+        return true;
+      } catch (error) {
+        console.error("Zen PWA: failed to open URL in regular window", error);
+        return false;
+      }
     }
 
-    if (typeof OpenBrowserWindow !== "function") return;
-    const newWindow = OpenBrowserWindow();
-    if (!newWindow) return;
+    if (typeof OpenBrowserWindow !== "function") return false;
+    let newWindow;
+    try {
+      newWindow = OpenBrowserWindow();
+    } catch (error) {
+      console.error("Zen PWA: failed to create a regular window", error);
+      return false;
+    }
+    if (!newWindow) return false;
 
     const openPage = () => {
       if (newWindow.closed) return;
@@ -241,20 +267,72 @@
       newWindow.focus();
     };
 
-    if (newWindow.gBrowserInit?.delayedStartupFinished) {
-      openPage();
-      return;
+    let startupFinished = false;
+    try {
+      startupFinished = Boolean(newWindow.gBrowserInit?.delayedStartupFinished);
+    } catch {
+      startupFinished = false;
+    }
+    if (startupFinished) {
+      try {
+        openPage();
+      } catch (error) {
+        console.error("Zen PWA: failed to open URL in new regular window", error);
+        return false;
+      }
+      return true;
     }
 
-    const observer = subject => {
-      if (subject !== newWindow) return;
-      Services.obs.removeObserver(observer, STARTUP_TOPIC);
+    let startupTimer = null;
+    function cleanupStartupObserver() {
+      if (startupTimer !== null) {
+        window.clearTimeout(startupTimer);
+        startupTimer = null;
+      }
+      try {
+        Services.obs.removeObserver(observer, STARTUP_TOPIC);
+      } catch (error) {
+        console.error("Zen PWA: failed to remove startup observer", error);
+      }
       newWindowObservers.delete(observer);
-      openPage();
-    };
+      if (typeof newWindow.removeEventListener === "function") {
+        try {
+          newWindow.removeEventListener("unload", onTargetWindowGone);
+        } catch { /* observer + timer cleanup above still bounds the lifecycle */ }
+      }
+    }
+    function onTargetWindowGone() {
+      cleanupStartupObserver();
+    }
+    function observer(subject) {
+      if (subject !== newWindow) return;
+      cleanupStartupObserver();
+      try {
+        openPage();
+      } catch (error) {
+        console.error("Zen PWA: failed to open URL in new regular window", error);
+      }
+    }
 
-    newWindowObservers.add(observer);
-    Services.obs.addObserver(observer, STARTUP_TOPIC);
+    try {
+      newWindowObservers.add(observer);
+      Services.obs.addObserver(observer, STARTUP_TOPIC);
+    } catch (error) {
+      newWindowObservers.delete(observer);
+      console.error("Zen PWA: failed to observe browser startup", error);
+      return false;
+    }
+
+    // Bounded lifecycle: the observer is removed on startup notification
+    // (above), when the target window goes away, on timeout, or when the
+    // source window unloads (destroy()).
+    if (typeof newWindow.addEventListener === "function") {
+      try {
+        newWindow.addEventListener("unload", onTargetWindowGone);
+      } catch { /* timeout below still bounds the lifecycle */ }
+    }
+    startupTimer = window.setTimeout(cleanupStartupObserver, NEW_WINDOW_STARTUP_TIMEOUT_MS);
+    return true;
   }
 
   function openInRegularWindow() {
@@ -263,11 +341,11 @@
 
   function handleExternalLinkClick(event) {
     if (!isTaskbarTab() || event.defaultPrevented || event.button > 1) return;
-    if (event.button === 1 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) {
-      // Modified clicks explicitly request a separate browsing context.
-    } else if (event.button !== 0) {
-      return;
-    }
+    // Modified clicks explicitly request a separate browsing context, so they
+    // route to a regular window even for same-origin, target="_self" links.
+    const isModifiedClick = event.button === 1 ||
+      event.ctrlKey || event.metaKey || event.shiftKey || event.altKey;
+    if (!isModifiedClick && event.button !== 0) return;
 
     const path = event.composedPath?.() || [];
     const anchor = path.find(node => node?.localName === "a" && node.href) ||
@@ -286,12 +364,36 @@
 
     const opensNewContext = anchor.target && anchor.target.toLowerCase() !== "_self";
     const isExternal = destination.origin !== appOrigin;
-    if (!opensNewContext && !isExternal) return;
+    if (!isModifiedClick && !opensNewContext && !isExternal) return;
 
+    // The same physical activation can surface as both `click` and
+    // `auxclick` (middle-click delivery varies); never route it twice, but
+    // do suppress the duplicate event's own default action.
+    const activationTime = typeof event.timeStamp === "number" ? event.timeStamp : null;
+    if (activationTime !== null && lastRoutedLinkActivation &&
+        lastRoutedLinkActivation.href === destination.href &&
+        lastRoutedLinkActivation.type !== event.type &&
+        Math.abs(activationTime - lastRoutedLinkActivation.timeStamp) <= 50) {
+      event.preventDefault();
+      event.stopPropagation();
+      event.stopImmediatePropagation();
+      return;
+    }
+
+    // Route first, suppress the default only when routing actually started:
+    // if no regular window can be created, the click is left untouched for
+    // normal browser handling instead of being silently swallowed.
+    if (!openURLInRegularWindow(destination.href)) return;
+    if (activationTime !== null) {
+      lastRoutedLinkActivation = {
+        href: destination.href,
+        timeStamp: activationTime,
+        type: event.type,
+      };
+    }
     event.preventDefault();
     event.stopPropagation();
     event.stopImmediatePropagation();
-    openURLInRegularWindow(destination.href);
   }
 
   function installExternalLinkHandler() {
@@ -300,12 +402,17 @@
     const doc = browser?.contentDocument;
     if (!doc || doc === externalLinkDocument) return;
     externalLinkDocument?.removeEventListener("click", handleExternalLinkClick, true);
+    externalLinkDocument?.removeEventListener("auxclick", handleExternalLinkClick, true);
     externalLinkDocument = doc;
     doc.addEventListener("click", handleExternalLinkClick, true);
+    // Middle-click is delivered as `auxclick` (not `click`) in Gecko/Firefox;
+    // listen for both and deduplicate same-activation pairs in the handler.
+    doc.addEventListener("auxclick", handleExternalLinkClick, true);
   }
 
   function removeExternalLinkHandler() {
     externalLinkDocument?.removeEventListener("click", handleExternalLinkClick, true);
+    externalLinkDocument?.removeEventListener("auxclick", handleExternalLinkClick, true);
     externalLinkDocument = null;
   }
 
@@ -408,11 +515,27 @@
   function findTaskbarLauncher() {
     const appId = root.getAttribute("taskbartab");
     if (!appId || Services.appinfo.OS !== "Linux") return null;
-    const home = Services.dirsvc.get("Home", Ci.nsIFile).path;
-    const dataHome = Services.env.exists("XDG_DATA_HOME")
+
+    // XDG Base Directory: XDG_DATA_HOME must be an absolute path; unset, empty,
+    // whitespace-only, relative (incl. "~/…") values are invalid and fall back
+    // to $HOME/.local/share. Home is fetched lazily, only when the fallback is
+    // actually needed, so a valid custom XDG_DATA_HOME never depends on it.
+    const xdgDataHome = Services.env.exists("XDG_DATA_HOME")
       ? Services.env.get("XDG_DATA_HOME")
-      : home + "/.local/share";
-    const directory = dataHome.replace(/\/$/, "") + "/applications";
+      : "";
+    let directory = null;
+    if (typeof xdgDataHome === "string" && xdgDataHome.trim() && xdgDataHome.startsWith("/")) {
+      directory = xdgDataHome.replace(/\/+$/, "") + "/applications";
+    } else {
+      let home = null;
+      try {
+        home = Services.dirsvc.get("Home", Ci.nsIFile).path;
+      } catch {
+        return null;
+      }
+      if (!home) return null;
+      directory = home.replace(/\/+$/, "") + "/.local/share/applications";
+    }
     return { appId, directory };
   }
 
@@ -461,26 +584,86 @@
 
     try {
       const children = await IOUtils.getChildren(launcher.directory);
-      const matches = [];
-      for (const path of children) {
-        if (!path.endsWith(".desktop")) continue;
-        const content = await IOUtils.readUTF8(path);
-        const execLine = content.split(String.fromCharCode(10))
+      const execMatchesApp = (content) => {
+        const execLine = content.split(/\r\n|\r|\n/)
           .find(line => line.startsWith("Exec=") || line.startsWith("Exec ="));
-        if (!execLine) continue;
+        if (!execLine) return false;
         const args = desktopExecArguments(execLine.slice(execLine.indexOf("=") + 1));
         const taskbarIndex = args.indexOf("-taskbar-tab");
-        if (taskbarIndex >= 0 && args[taskbarIndex + 1] === launcher.appId) {
-          matches.push(path);
+        return taskbarIndex >= 0 && args[taskbarIndex + 1] === launcher.appId;
+      };
+      const baseName = (path) => path.split("/").pop() || path;
+      const problems = [];
+      const noteProblem = (path, error) => {
+        problems.push(baseName(path));
+        console.error("Zen PWA: launcher problem", path, error);
+      };
+
+      // Discovery: isolate per-file failures so one unreadable or malformed
+      // .desktop file cannot prevent finding the actual launcher.
+      const matches = [];
+      const seen = new Set();
+      for (const path of children) {
+        if (!path.endsWith(".desktop") || seen.has(path)) continue;
+        seen.add(path);
+        let content;
+        try {
+          content = await IOUtils.readUTF8(path);
+        } catch (error) {
+          noteProblem(path, error);
+          continue;
         }
+        if (execMatchesApp(content)) matches.push(path);
       }
-      if (!matches.length) {
+
+      // Revalidate every candidate immediately before deleting anything: a
+      // file that changed or vanished since discovery must not be deleted
+      // from a stale match.
+      const validated = [];
+      for (const path of matches) {
+        let content;
+        try {
+          content = await IOUtils.readUTF8(path);
+        } catch (error) {
+          noteProblem(path, error);
+          continue;
+        }
+        if (execMatchesApp(content)) validated.push(path);
+        else noteProblem(path, new Error("Launcher no longer matches this web app"));
+      }
+
+      if (!validated.length && !problems.length) {
         showCopyToast("Web app launcher not found", true);
         return;
       }
-      for (const path of matches) await IOUtils.remove(path);
-      showCopyToast("Web app uninstalled");
-      window.setTimeout(() => window.close(), 700);
+
+      // Deletion is sequential and NOT atomic: earlier successes stand even
+      // if a later removal fails. Failures are isolated per file (remaining
+      // candidates are still attempted) and reported by name.
+      const removed = [];
+      const deletionProblems = [];
+      for (const path of validated) {
+        try {
+          await IOUtils.remove(path);
+          removed.push(path);
+        } catch (error) {
+          deletionProblems.push(baseName(path));
+          noteProblem(path, error);
+        }
+      }
+
+      if (removed.length) {
+        showCopyToast(problems.length
+          ? `Web app uninstalled (problems: ${problems.join(", ")})`
+          : "Web app uninstalled");
+        // Only close when this is still the intended Taskbar Tab window and
+        // every validated candidate was actually removed.
+        if (!deletionProblems.length && isTaskbarTab()) {
+          window.setTimeout(() => window.close(), 700);
+        }
+      } else {
+        showCopyToast(`Couldn't remove web app launcher: ${problems.join(", ")}`, true);
+      }
     } catch (error) {
       console.error("Zen PWA: failed to uninstall web app", error);
       showCopyToast("Couldn't remove web app launcher", true);
@@ -508,6 +691,21 @@
       return;
     }
 
+    // A result may only update the menu if it still belongs to the same
+    // request, selected browser, and document that started the check. The
+    // captured document identity is re-checked after every await, on both the
+    // success and error paths, so navigation/document replacement while the
+    // fetch is pending makes the response stale.
+    const isCurrentCheck = () => {
+      try {
+        return token === pwaCheckToken &&
+          browser === gBrowser?.selectedBrowser &&
+          doc === browser?.contentDocument;
+      } catch {
+        return false;
+      }
+    };
+
     try {
       const response = await doc.defaultView.fetch(manifestLink.href, {
         credentials: "same-origin",
@@ -515,7 +713,7 @@
       });
       if (!response.ok) throw new Error(`Manifest request failed: ${response.status}`);
       const manifest = await response.json();
-      if (token !== pwaCheckToken || browser !== gBrowser?.selectedBrowser) return;
+      if (!isCurrentCheck()) return;
       const hasName = Boolean((manifest.name || manifest.short_name || "").trim());
       const hasStartURL = typeof manifest.start_url === "string" && Boolean(manifest.start_url.trim());
       const hasIcons = Array.isArray(manifest.icons) && manifest.icons.some(icon => icon?.src);
@@ -539,7 +737,7 @@
           : `A manifest exists, but these fields are missing: ${missingFields.join(", ")}. This is informational, not an installability test.`
       );
     } catch (error) {
-      if (token !== pwaCheckToken) return;
+      if (!isCurrentCheck()) return;
       pwaStatusMenuItem.setAttribute("label", "Manifest: unreadable");
       pwaStatusMenuItem.disabled = false;
       pwaStatusMenuItem.setAttribute("tooltiptext", String(error));
@@ -1111,12 +1309,20 @@
     destroyed = true;
 
     if (startupObserver) {
-      Services.obs.removeObserver(startupObserver, STARTUP_TOPIC);
+      try {
+        Services.obs.removeObserver(startupObserver, STARTUP_TOPIC);
+      } catch (error) {
+        console.error("Zen PWA: failed to remove startup observer", error);
+      }
       startupObserver = null;
     }
 
-    for (const observer of newWindowObservers) {
-      Services.obs.removeObserver(observer, STARTUP_TOPIC);
+    for (const observer of [...newWindowObservers]) {
+      try {
+        Services.obs.removeObserver(observer, STARTUP_TOPIC);
+      } catch (error) {
+        console.error("Zen PWA: failed to remove startup observer", error);
+      }
     }
     newWindowObservers.clear();
 
@@ -1128,7 +1334,11 @@
 
   function onDelayedStartup(subject) {
     if (subject !== window) return;
-    Services.obs.removeObserver(onDelayedStartup, STARTUP_TOPIC);
+    try {
+      Services.obs.removeObserver(onDelayedStartup, STARTUP_TOPIC);
+    } catch (error) {
+      console.error("Zen PWA: failed to remove startup observer", error);
+    }
     startupObserver = null;
     syncTaskbarTabState();
   }
@@ -1142,7 +1352,7 @@
     attributeFilter: ["taskbartab"],
   });
 
-  if (gBrowserInit.delayedStartupFinished) {
+  if (gBrowserInit?.delayedStartupFinished) {
     syncTaskbarTabState();
   } else {
     startupObserver = onDelayedStartup;
