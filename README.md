@@ -4,6 +4,10 @@ A [Sine](https://github.com/CosmoCreeper/Sine) mod that turns Zen Browser's Task
 
 > **Install via Sine:** add `SakibShahariar/zen-pwa`, enable unofficial JS, and restart Zen.
 
+## Latest release
+
+**0.13.6** — Tools-menu hover now uses a solid primary background with matching foreground contrast, including the Settings submenu arrow.
+
 ## Features
 
 - Custom 40px headerbar with window controls — draggable, loading indicator, browser toolbar hidden (Taskbar Tab windows only)
